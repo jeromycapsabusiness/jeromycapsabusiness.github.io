@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Energy & Water-Leak ROI Estimator — Portfolio Demo · Jeromy Capsa</title>
+<style>
+  /* ---- Portfolio design language (Geist + Geist Mono since 2026-07-07, scale.com direction — matches index.html) ---- */
+  @font-face{font-family:'Geist';src:url('assets/fonts/geist-var.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+  @font-face{font-family:'Geist Mono';src:url('assets/fonts/geist-mono-var.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;}
+  #langBtn,#curBtn{display:none!important} /* portfolio build: EN + PHP only */
+
+  /* Color psychology: BLUE = trust/stability (the investment/brand) · GREEN = growth/savings/value (returns).
+     Blue-ask -> green-return framing; amber for caveats only; red avoided. */
+  :root[data-theme="light"]{
+    --bg:#eaeef3; --surface:#ffffff; --surface2:#f5f8fb; --ink:#0f2238; --muted:#5d7088;
+    --trust:#1565a8; --trust-deep:#0d4677; --gain:#0e9e6e; --gain-soft:#6cae94; --line:#dce4ec;
+    --warn:#b4690e; --shadow:0 6px 26px rgba(15,34,56,.09); --track:#e7edf3;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a131f; --surface:#0f1f30; --surface2:#15293d; --ink:#e8eef5; --muted:#90a6bd;
+    --trust:#4aa0e2; --trust-deep:#7bbcef; --gain:#2fd397; --gain-soft:#4f9c80; --line:#21384f;
+    --warn:#e0942f; --shadow:0 8px 30px rgba(0,0,0,.4); --track:#1b3147;
+  }
+  /* JAPANESE-MODE palette (research-grounded): in JP business 赤字=loss / 黒字=profit (red reads as LOSS,
+     so never red for positives); 藍 "Japan Blue" indigo = dignity/trust/serious intent. So: trust -> deep
+     indigo, gains stay green (safe positive), with restraint. Source: ulpa.jp / japantravel JP colour guides. */
+  html[data-theme="light"] body[data-lang="ja"]{ --trust:#1b3a8f; --trust-deep:#122a66; --gain:#0c875c; --gain-soft:#5a9c82; }
+  html[data-theme="dark"]  body[data-lang="ja"]{ --trust:#6f9fe0; --trust-deep:#9cc0f2; --gain:#2fce93; --gain-soft:#4f9c80; }
+  /* Typography (font psychology): SERIF = authority/trust (finance convention, JPMorgan/Goldman) for the
+     title + the money numbers; humanist sans for clarity/data; tabular figures for financial alignment.
+     JA mode -> Mincho 明朝 (the formal/traditional "trust" face, parallel to serif). */
+  :root{ --serif:'Geist',system-ui,-apple-system,sans-serif; } /* display role — serif retired 07-07, matches main */
+  body[data-lang="ja"]{ --serif:'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',serif; }
+  header h1{ font-family:var(--serif); font-weight:700; letter-spacing:0; }
+  .stat .val{ font-family:var(--serif); }
+  .v,.stat .val,.cval,input,.glabels b,.vstmt,.rhdr span{ font-variant-numeric:tabular-nums; }
+  .gauge{ margin:8px 0 2px; }
+  .gtrack{ position:relative; height:32px; background:var(--track); border-radius:8px; }
+  .gfill{ height:100%; width:0; border-radius:8px 0 0 8px; transition:width .7s cubic-bezier(.22,1,.36,1); }
+  .gthr{ position:absolute; top:-6px; bottom:-6px; width:3px; background:var(--warn); border-radius:2px; box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent); }
+  .gmark{ position:absolute; top:-4px; bottom:-4px; width:3px; background:var(--gain); border-radius:2px; }
+  .glabels{ display:flex; gap:20px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin-top:12px; }
+  .glabels i{ display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+  .glabels i.thr{ width:3px; height:13px; background:var(--warn); }
+  .glabels b{ color:var(--ink); }
+  .basis{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:16px 0 4px; }
+  .basis-h{ font-family:var(--serif); font-size:15px; color:var(--trust); margin-bottom:4px; }
+  .basis-intro{ font-size:11.5px; color:var(--muted); margin-bottom:11px; line-height:1.5; }
+  .btab{ width:100%; border-collapse:collapse; }
+  .btab th{ font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); text-align:center; padding:5px 8px; border-bottom:1px solid var(--line); }
+  .btab th:first-child{ text-align:left; } .btab th.hc{ color:var(--gain-soft); } .btab th.hi{ color:var(--gain); }
+  .btab td{ padding:8px; font-size:12.5px; color:var(--ink); border-bottom:1px solid var(--line); text-align:center; }
+  .btab td:first-child{ text-align:left; color:var(--muted); }
+  .btab td input{ width:62px; text-align:right; display:inline-block; padding:5px 7px; font-variant-numeric:tabular-nums; }
+  .btab td:nth-child(2){ background:color-mix(in srgb,var(--gain-soft) 10%,transparent); }
+  .btab td:nth-child(3){ background:color-mix(in srgb,var(--gain) 12%,transparent); }
+  .btab .bresult td{ font-weight:800; border-bottom:none; font-variant-numeric:tabular-nums; }
+  .btab .bresult td.cons{ color:var(--gain-soft); } .btab .bresult td.ideal{ color:var(--gain); }
+  /* journey: auto-numbered story beats (eye follows 01 -> 02 -> ...) */
+  .panel{ counter-reset:beat; }
+  h3.sec{ counter-increment:beat; display:flex; align-items:baseline; gap:10px; }
+  h3.sec::before{ content:counter(beat,decimal-leading-zero); font-family:var(--serif); color:var(--trust); opacity:.4; font-size:15px; font-weight:700; }
+  /* "how it saves" levers */
+  .levers{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 4px; }
+  .lever{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; transition:transform .15s,border-color .15s; }
+  .lever:hover{ transform:translateY(-2px); border-color:color-mix(in srgb,var(--gain) 45%,var(--line)); }
+  .lever b{ display:block; font-size:13px; color:var(--ink); margin:5px 0 3px; }
+  .lever .d{ font-size:11.5px; color:var(--muted); line-height:1.45; }
+  .lvtag{ font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:5px; letter-spacing:.03em; }
+  .lvtag.kwh{ background:color-mix(in srgb,var(--gain) 16%,transparent); color:var(--gain); }
+  .lvtag.kw{ background:color-mix(in srgb,var(--trust) 16%,transparent); color:var(--trust); }
+  .lvtag.cmp{ background:color-mix(in srgb,var(--warn) 16%,transparent); color:var(--warn); }
+  @media print{ .lever:hover{ transform:none; } .levers{ grid-template-columns:1fr 1fr; } }
+  .ltab{ width:100%; border-collapse:collapse; margin:4px 0; }
+  .ltab th{ font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); text-align:center; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .ltab th:first-child{ text-align:left; } .ltab th.hc{ color:var(--gain-soft); } .ltab th.hi{ color:var(--gain); }
+  .ltab td{ padding:7px 8px; font-size:12px; border-bottom:1px solid var(--line); text-align:center; vertical-align:top; }
+  .ltab td:first-child{ text-align:left; min-width:300px; } .ltab td b{ font-size:12.5px; color:var(--ink); }
+  .ltab td .d{ font-size:10.5px; color:var(--muted); line-height:1.4; margin-top:2px; }
+  .ltab input{ width:52px; text-align:right; padding:4px 6px; font-variant-numeric:tabular-nums; }
+  .ltab td.lp{ color:var(--gain); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .ltab tbody td:nth-child(2){ background:color-mix(in srgb,var(--gain-soft) 8%,transparent); }
+  .ltab tbody td:nth-child(3){ background:color-mix(in srgb,var(--gain) 9%,transparent); }
+  .ltab tr.lgrp td{ background:var(--surface); font-weight:700; font-size:11px; color:var(--ink); padding-top:11px; text-align:left; }
+  .ltab tr.lgrp2 td{ background:color-mix(in srgb,var(--warn) 8%,transparent); font-size:11px; text-align:left; color:var(--muted); }
+  .ltab tr.lgrp2 b{ color:var(--ink); }
+  .ltab tr.lsum td{ font-weight:800; border-top:2px solid var(--line); border-bottom:none; }
+  .ltab tr.lsum td:nth-child(2){ color:var(--gain-soft); } .ltab tr.lsum td:nth-child(3){ color:var(--gain); }
+  .ltab td.lnote{ text-align:left; font-size:11px; color:var(--muted); font-style:italic; background:none; }
+  .labor{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; margin:8px 0 4px; }
+  .labhd{ font-size:12.5px; margin-bottom:9px; } .labhd b{ color:var(--ink); }
+  .lvtag.lab{ background:color-mix(in srgb,var(--trust) 14%,transparent); color:var(--trust); }
+  .labrow{ display:flex; flex-wrap:wrap; align-items:center; gap:13px; }
+  .labrow label{ display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--muted); margin:0; font-weight:600; }
+  .labrow input{ width:58px; text-align:right; padding:4px 6px; font-variant-numeric:tabular-nums; }
+  .labres{ margin-left:auto; font-size:13px; color:var(--muted); } .labres b{ color:var(--gain); font-size:16px; font-variant-numeric:tabular-nums; }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:'Geist','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; color:var(--ink); background:var(--bg); margin:0; padding:24px; transition:background .3s,color .3s; }
+  .sheet{ max-width:920px; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); transition:background .3s,border-color .3s; }
+  header{ background:linear-gradient(105deg,var(--trust),var(--trust-deep)); color:#fff; padding:24px 30px; border-radius:14px 14px 0 0; }
+  header h1{ margin:0; font-size:22px; letter-spacing:-.01em; } header p{ margin:5px 0 0; opacity:.92; font-size:13px; }
+  .tabs{ display:flex; border-bottom:1px solid var(--line); }
+  .tab{ flex:1; padding:14px; text-align:center; cursor:pointer; font-weight:600; color:var(--muted); background:var(--surface2); border:none; font-size:15px; transition:.2s; }
+  .tab.active{ color:var(--trust); box-shadow:inset 0 -3px 0 var(--trust); background:var(--surface); }
+  .panel{ display:none; padding:24px 30px; } .panel.active{ display:block; animation:fadeUp .35s ease; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(7px);} to{ opacity:1; transform:none;} }
+  .lead-line{ font-size:13px; color:var(--muted); margin:0 0 16px; }
+  h3.sec{ font-size:12px; color:var(--trust); text-transform:uppercase; letter-spacing:.06em; margin:22px 0 11px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  /* ---- hero result strip ---- */
+  .hero{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:2px 0 6px; }
+  .stat{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:15px 16px; position:relative; overflow:hidden; transition:transform .22s,box-shadow .22s,border-color .22s; }
+  .stat:hover{ transform:translateY(-3px); box-shadow:0 12px 28px rgba(15,34,56,.13); border-color:color-mix(in srgb,var(--gain) 35%,var(--line)); }
+  .stat.invest:hover{ border-color:color-mix(in srgb,var(--trust) 35%,var(--line)); }
+  .stat::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gain); }
+  .stat::after{ content:''; position:absolute; right:-30%; top:-60%; width:80%; height:160%; background:radial-gradient(closest-side,color-mix(in srgb,var(--gain) 13%,transparent),transparent); pointer-events:none; opacity:0; transition:opacity .3s; }
+  .stat:hover::after{ opacity:1; } .stat.invest::after{ background:radial-gradient(closest-side,color-mix(in srgb,var(--trust) 13%,transparent),transparent); }
+  .stat.invest::before{ background:var(--trust); }
+  .stat .k{ font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; }
+  .stat .val{ font-size:21px; font-weight:800; color:var(--gain); letter-spacing:-.02em; margin-top:5px; line-height:1.1; white-space:nowrap; }
+  .stat.invest .val{ color:var(--trust); }
+  .stat .sub{ font-size:11px; color:var(--muted); margin-top:3px; }
+  /* orchestrated load reveal + animated tech header (premium dynamics) */
+  @keyframes rise{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+  .panel.active .stat{ animation:rise .6s cubic-bezier(.22,1,.36,1) both; }
+  .panel.active .stat:nth-child(1){ animation-delay:.04s; } .panel.active .stat:nth-child(2){ animation-delay:.13s; } .panel.active .stat:nth-child(3){ animation-delay:.22s; }
+  .panel.active .vstmt{ animation:rise .6s ease .32s both; }
+  header{ position:relative; overflow:hidden; } header h1, header p{ position:relative; z-index:2; }
+  header::before{ content:''; position:absolute; inset:0; z-index:0; opacity:.45; background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px); background-size:28px 28px; }
+  header::after{ content:''; position:absolute; top:-60%; left:-25%; width:55%; height:220%; z-index:1; background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent); animation:sheen 8s ease-in-out infinite alternate; pointer-events:none; }
+  @keyframes sheen{ from{ transform:translateX(0); } to{ transform:translateX(230%); } }
+  @media print{ .panel.active .stat,.panel.active .vstmt{ animation:none; } header::after{ animation:none; display:none; } .stat:hover{ transform:none; box-shadow:none; } }
+  .vstmt{ font-size:13.5px; color:var(--ink); background:var(--surface2); border:1px solid var(--line); border-left:4px solid var(--gain); border-radius:10px; padding:12px 16px; margin:12px 0 4px; line-height:1.55; }
+  .vstmt b{ color:var(--gain); } .vstmt .inv{ color:var(--trust); }
+  /* ---- inputs ---- */
+  .grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:13px 20px; }
+  label{ display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); margin-bottom:5px; font-weight:600; }
+  input{ width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:var(--surface); color:var(--ink); transition:.15s; }
+  input:focus{ outline:none; border-color:var(--trust); box-shadow:0 0 0 3px color-mix(in srgb,var(--trust) 18%,transparent); }
+  .hint{ font-size:10.5px; color:var(--muted); opacity:.85; margin-top:3px; }
+  .help{ display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:color-mix(in srgb,var(--trust) 16%,transparent); color:var(--trust); font:700 10px Georgia,serif; cursor:help; position:relative; flex-shrink:0; transition:.15s; }
+  .help:hover{ background:var(--trust); color:#fff; transform:scale(1.12); }
+  .help::after{ content:attr(data-tip); position:absolute; left:50%; bottom:155%; transform:translateX(-50%) translateY(6px); width:230px; background:#0c1c2e; color:#fff; font:500 11.5px/1.45 'Segoe UI',sans-serif; padding:9px 11px; border-radius:8px; box-shadow:0 10px 26px rgba(0,0,0,.3); text-align:left; text-transform:none; letter-spacing:0; opacity:0; visibility:hidden; transition:.2s; z-index:60; pointer-events:none; }
+  .help:hover::after{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+  /* ---- results ---- */
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .card{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:6px 18px 14px; }
+  .card.cost{ border-top:3px solid var(--trust); } .card.gain{ border-top:3px solid var(--gain); }
+  .rhdr{ display:flex; justify-content:flex-end; gap:14px; font-size:10px; color:var(--muted); font-weight:700; padding:10px 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+  .rhdr span{ width:134px; text-align:right; }
+  .rrow{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .rrow:last-child{ border-bottom:none; } .lbl{ display:flex; align-items:center; gap:5px; color:var(--ink); }
+  .vals{ display:flex; gap:10px; } .v{ width:134px; text-align:right; font-weight:700; transition:color .2s; white-space:nowrap; }
+  .v.single{ width:auto; } .cons{ color:var(--gain-soft); } .ideal{ color:var(--gain); }
+  .cost .v{ color:var(--trust); } .big .v{ font-size:15px; } .payback .v{ color:var(--gain); }
+  .v.flash{ animation:pop .45s ease; } @keyframes pop{ 0%{transform:scale(1);}35%{transform:scale(1.13);filter:brightness(1.15);}100%{transform:scale(1);} }
+  .chart{ margin:8px 0 2px; } .crow{ display:flex; align-items:center; gap:9px; margin:5px 0; font-size:11px; }
+  .clab{ width:168px; color:var(--muted); text-align:right; flex-shrink:0; }
+  .ctrack{ flex:1; background:var(--track); border-radius:5px; height:18px; position:relative; overflow:hidden; }
+  .cfill{ height:100%; border-radius:5px; width:0; transition:width .7s cubic-bezier(.22,1,.36,1); }
+  .cval{ width:108px; font-weight:700; font-size:11px; }
+  .zero{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.3; z-index:1; }
+  .legend{ font-size:11px; color:var(--muted); margin:2px 0 0 177px; } .legend b{ font-weight:700; }
+  .subnote{ font-size:11.5px; color:var(--muted); background:var(--surface2); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:8px; padding:10px 13px; margin:10px 0 4px; line-height:1.55; }
+  .subnote b{ color:var(--ink); }
+  .scen{ display:inline-flex; gap:3px; background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:3px; margin:4px 0 8px; }
+  .scen button{ border:none; background:transparent; color:var(--muted); font-weight:600; font-size:11.5px; padding:5px 13px; border-radius:6px; cursor:pointer; transition:.15s; }
+  .scen button:hover{ color:var(--ink); } .scen button.on{ background:var(--surface); color:var(--trust); box-shadow:0 1px 5px rgba(0,0,0,.1); }
+  .crow{ transition:transform .12s; cursor:default; } .crow:hover{ transform:translateX(3px); } .crow:hover .ctrack{ outline:2px solid color-mix(in srgb,var(--trust) 32%,transparent); outline-offset:1px; }
+  .ctx{ padding:18px 30px; background:var(--surface2); border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+  .ctx h3{ margin:0 0 7px; font-size:12px; color:var(--trust); text-transform:uppercase; letter-spacing:.05em; } .ctx li{ margin:4px 0; } .ctx b{ color:var(--ink); } .warn{ color:var(--warn); }
+  .prep{ padding:16px 30px; border-top:1px solid var(--line); background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--trust) 5%,transparent)); }
+  .prepby{ font-size:9.5px; text-transform:uppercase; letter-spacing:.16em; color:var(--muted); margin-bottom:2px; }
+  .prepname{ font-family:var(--serif); font-size:19px; color:var(--ink); font-weight:700; line-height:1.1; }
+  .preprole{ font-size:12px; color:var(--trust); margin-top:2px; font-weight:600; }
+  footer{ padding:14px 30px; font-size:10.5px; color:var(--muted); border-top:1px solid var(--line); border-radius:0 0 14px 14px; }
+  /* ---- top bar ---- */
+  .bar{ max-width:920px; margin:0 auto 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .meta{ display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); }
+  .meta input{ width:130px; }
+  .ctrls{ display:flex; gap:8px; }
+  .fxwrap{ display:inline-flex; align-items:center; gap:2px; font-size:12.5px; color:var(--muted); font-weight:600; }
+  .fxwrap input{ width:54px; padding:6px 7px; }
+  .toggle{ background:var(--surface); color:var(--ink); border:1px solid var(--line); padding:8px 13px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; transition:.15s; }
+  .toggle:hover{ border-color:var(--trust); color:var(--trust); }
+  .btn{ background:var(--trust); color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; transition:.15s; }
+  .btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px color-mix(in srgb,var(--trust) 40%,transparent); }
+  .tab{ display:flex; align-items:center; justify-content:center; gap:7px; }
+  .btn,.toggle{ display:inline-flex; align-items:center; gap:6px; } .ticon{ display:inline-flex; }
+  .tab svg,.btn svg,.toggle svg{ flex-shrink:0; }
+  :lang(ja) body, [data-lang="ja"] body{ font-family:'Yu Gothic','Hiragino Kaku Gothic ProN','Meiryo','Segoe UI',sans-serif; }
+  @media print{ body{ background:#fff; padding:0; } .bar,.no-print,.tab,.help{ display:none!important; }
+    .sheet{ border:none; border-radius:0; max-width:100%; box-shadow:none; } .panel{ display:block!important; animation:none; } input{ border:none; padding:1px 0; font-weight:700; } .cfill{ transition:none; } .ctx,.card,.stat{ background:#fff; } }
+
+  /* ============ PREMIUM FUTURE-TECH OVERHAUL (per Gemini 3.1-pro design audit, agy IDE) ============ */
+  :root{ --mono:'Geist Mono','SF Mono','Cascadia Code','JetBrains Mono','Consolas',ui-monospace,monospace;
+         --edge:inset 0 1px 0 rgba(255,255,255,.12); --spring:cubic-bezier(.16,1,.3,1); }
+  /* atmosphere — a tech mesh-gradient field instead of a flat fill (the "expensive" depth) */
+  body{ background:
+    radial-gradient(55% 45% at 8% -6%, color-mix(in srgb,var(--trust) 20%,transparent), transparent 60%),
+    radial-gradient(48% 40% at 106% 4%, color-mix(in srgb,var(--gain) 13%,transparent), transparent 55%),
+    radial-gradient(62% 60% at 50% 118%, color-mix(in srgb,var(--trust-deep) 16%,transparent), transparent 62%),
+    var(--bg); background-attachment:fixed; }
+  /* frosted-glass sheet + light edges (precision-machined) */
+  .sheet{ background:color-mix(in srgb,var(--surface) 85%,transparent); backdrop-filter:blur(18px) saturate(1.15); -webkit-backdrop-filter:blur(18px) saturate(1.15); box-shadow:var(--shadow),var(--edge); }
+  .stat,.card,.basis,.labor,.subnote,.scen,.tab{ box-shadow:var(--edge); }
+  .stat,.card{ border-color:color-mix(in srgb,var(--ink) 10%,transparent); }
+  /* control-room monospace numerals (drop the "old-money" serif on data) */
+  .stat .val,.v,.cval,.ltab td.lp,.labres b,.glabels b,.btab .bresult td,.btab td input,.ltab input,input,header h1{ font-family:var(--mono)!important; }
+  /* ---- GlowCard pointer ring (matches index.html's glow cards — Jeromy 07-07 "seamless") ---- */
+  @media (hover:hover) and (pointer:fine){
+    .sheet,.card{ position:relative; --gc-hue:calc(165 + var(--xp,0)*55); }
+    .sheet::after,.card::after{ content:""; pointer-events:none; position:absolute; inset:0; border-radius:inherit;
+      padding:1.4px; background-repeat:no-repeat; background-attachment:fixed;
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor; mask-composite:exclude;
+      background-image:radial-gradient(180px 180px at calc(var(--x,-999)*1px) calc(var(--y,-999)*1px),
+        hsl(var(--gc-hue) 80% 50% / .5),transparent 100%); }
+  }
+  @media print{ .sheet::after,.card::after{ display:none; } }
+  @media (prefers-reduced-motion:reduce){ .sheet::after,.card::after{ display:none; } }
+  .stat .val{ letter-spacing:-.02em; text-shadow:0 0 22px color-mix(in srgb,var(--gain) 30%,transparent); }
+  .stat.invest .val{ text-shadow:0 0 22px color-mix(in srgb,var(--trust) 34%,transparent); }
+  header h1{ letter-spacing:-.015em; font-weight:700; }
+  /* luminous data-stream bars */
+  .cfill{ background:linear-gradient(90deg,color-mix(in srgb,var(--gain) 42%,#0007),var(--gain))!important; box-shadow:3px 0 12px color-mix(in srgb,var(--gain) 60%,transparent),var(--edge); }
+  .gfill{ background:linear-gradient(90deg,color-mix(in srgb,var(--trust) 42%,#0007),var(--trust))!important; box-shadow:3px 0 14px color-mix(in srgb,var(--trust) 60%,transparent); }
+  /* spring physics on motion + hovers */
+  .stat{ transition:transform .4s var(--spring),box-shadow .3s,border-color .3s; }
+  .panel.active .stat,.panel.active .vstmt{ animation-timing-function:var(--spring); }
+  .cfill,.gfill{ transition:width 1s var(--spring); }
+  .lever,.toggle,.btn,.help,.scen button{ transition:all .25s var(--spring); }
+  /* segmented pill tabs (Linear/Vercel feel) */
+  .tabs{ gap:8px; padding:9px; background:transparent; border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent); }
+  .tab{ border-radius:11px; background:color-mix(in srgb,var(--surface2) 65%,transparent); }
+  .tab.active{ background:color-mix(in srgb,var(--trust) 15%,transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--trust) 42%,transparent),0 6px 16px color-mix(in srgb,var(--trust) 20%,transparent); }
+  /* clickable scenario legend */
+  .legend{ display:flex; gap:10px; align-items:center; }
+  .legend b{ cursor:pointer; padding:3px 10px; border-radius:7px; border:1px solid transparent; transition:all .2s var(--spring); user-select:none; }
+  .legend b:hover{ background:color-mix(in srgb,var(--ink) 6%,transparent); }
+  .legend b.off{ opacity:.32; filter:grayscale(.7); }
+  .legend .lghint{ cursor:default; font-weight:400; color:var(--muted); font-size:10.5px; }
+  /* lever literature-benchmark (visible, not just hover) */
+  .ltab td .bench{ display:block; font-size:10px; color:var(--trust); margin-top:3px; font-family:var(--mono); opacity:.85; }
+  /* FIX: native number-spinners were overlapping/clipping short values like "1.5%" — hide them (typing + arrow-keys still adjust) */
+  input[type=number]{ -moz-appearance:textfield; appearance:textfield; }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  /* Conservative / Ideal column captions (realistic floor vs optimized best case) */
+  .hcap{ display:block; font-size:9px; font-weight:600; text-transform:none; letter-spacing:0; margin-top:2px; line-height:1.2; }
+  .ltab th.hc .hcap,.btab th.hc .hcap{ color:var(--gain-soft); } .ltab th.hi .hcap,.btab th.hi .hcap{ color:var(--gain); }
+  /* per-lever Conservative-vs-Ideal explainer (what each scenario means) */
+  .ltab td .ci{ display:block; font-size:10.5px; color:var(--muted); margin-top:4px; line-height:1.4; }
+  .ltab td .ci b{ color:var(--ink); font-weight:700; }
+  /* per-column Conservative/Ideal meaning, placed under each % input (declutters the name column) */
+  .ltab th.hc,.ltab th.hi{ width:124px; }
+  .ltab th:nth-child(4),.ltab td.lp{ width:132px; white-space:nowrap; }
+  .ltab td.lp .cons,.ltab td.lp .ideal{ display:inline-block; }
+  .ltab td .cic,.ltab td .cii{ display:block; font-size:9.5px; line-height:1.3; margin-top:5px; font-weight:600; text-align:left; }
+  .ltab td .cic{ color:var(--gain-soft); } .ltab td .cii{ color:var(--gain); }
+  /* statistical-basis callout */
+  .statnote{ background:color-mix(in srgb,var(--trust) 7%,transparent); border:1px solid color-mix(in srgb,var(--trust) 22%,var(--line)); border-left:4px solid var(--trust); border-radius:10px; padding:13px 16px; margin:14px 0 4px; font-size:12px; color:var(--muted); line-height:1.6; }
+  .statnote .sh{ display:block; font-weight:800; color:var(--trust); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; font-family:var(--mono); }
+  .statnote b{ color:var(--ink); }
+  /* equipment strip — real product + datasheet links */
+  .equip{ display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 2px; }
+  .eqcard{ display:flex; gap:11px; align-items:center; background:var(--surface2); border:1px solid var(--line); border-radius:11px; padding:9px 14px 9px 9px; box-shadow:var(--edge); transition:transform .25s var(--spring),border-color .25s; }
+  .eqcard:hover{ transform:translateY(-2px); border-color:color-mix(in srgb,var(--trust) 40%,var(--line)); }
+  .eqimg{ width:54px; height:54px; border-radius:9px; background:#fff; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+  .eqimg img{ width:100%; height:100%; object-fit:contain; }
+  .eqimg .eqph{ display:none; font:700 9px var(--mono); color:var(--muted); text-align:center; padding:3px; }
+  .eqimg.noimg{ background:color-mix(in srgb,var(--trust) 9%,transparent); } .eqimg.noimg img{ display:none; } .eqimg.noimg .eqph{ display:block; }
+  .eqmeta{ display:flex; flex-direction:column; gap:1px; font-size:11px; line-height:1.3; }
+  .eqmeta b{ font-size:12.5px; color:var(--ink); } .eqmeta .role{ color:var(--muted); }
+  .eqmeta a{ color:var(--trust); font-weight:700; font-size:10.5px; margin-top:3px; text-decoration:none; width:max-content; }
+  .eqmeta a:hover{ text-decoration:underline; }
+  @media print{ .eqcard:hover{ transform:none; } .eqmeta a::after{ content:" (" attr(href) ")"; font-weight:400; color:#888; } }
+  /* interactive gauge — each marker is its own hover point with a dedicated tooltip (dynamic) */
+  .gtrack{ overflow:visible; } .gtrack:hover .gfill{ filter:brightness(1.12) saturate(1.12); }
+  @keyframes thrpulse{ 0%,100%{ box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent); } 50%{ box-shadow:0 0 0 7px color-mix(in srgb,var(--warn) 34%,transparent); } }
+  .gpt{ position:absolute; top:-6px; bottom:-6px; width:18px; transform:translateX(-50%); display:flex; justify-content:center; align-items:stretch; z-index:6; cursor:pointer; }
+  .gpt .gln{ width:3px; border-radius:2px; align-self:stretch; transition:width .2s var(--spring),box-shadow .25s; }
+  .gln-after{ background:var(--gain); }
+  .gln-thr{ background:var(--warn); animation:thrpulse 2.4s ease-in-out infinite; }
+  .gln-now{ width:2px; background:color-mix(in srgb,var(--ink) 45%,transparent); box-shadow:-3px 0 10px 1px color-mix(in srgb,var(--trust) 50%,transparent); }
+  .gpt:hover{ z-index:40; } .gpt:hover .gln{ width:6px; }
+  .gpt:hover .gln-after{ box-shadow:0 0 12px var(--gain); }
+  .gpt:hover .gln-now{ box-shadow:-3px 0 14px 2px color-mix(in srgb,var(--trust) 75%,transparent); }
+  .glabels{ position:relative; z-index:10; }
+  .gpt .gtip{ position:absolute; bottom:142%; left:50%; transform:translateX(-50%) translateY(6px); background:var(--ink); color:#fff; padding:5px 9px; border-radius:6px; font:600 11px/1.2 var(--mono); white-space:nowrap; opacity:0; pointer-events:none; transition:.2s var(--spring); box-shadow:0 6px 16px rgba(0,0,0,.24); z-index:30; }
+  .gpt .gtip::after{ content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:5px solid transparent; border-top-color:var(--ink); }
+  .gpt:hover .gtip{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @media print{ .gln-thr{ animation:none; } .gpt .gtip{ display:none; } }
+  
+  /* touch: phones have no hover — tap a ? to show its tooltip (focus) */
+  .help:focus{ outline:none; background:var(--trust); color:#fff; transform:scale(1.12); }
+  .help:focus::after,.help:focus::before{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); }
+  
+  /* Lightbox Modal */
+  .modal{ display:none; position:fixed; z-index:999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s ease; }
+  .modal.show{ opacity:1; pointer-events:auto; }
+  .modal-content{ display:block; max-width:85%; max-height:75vh; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.5); object-fit:contain; }
+  .modal-wrapper { position:relative; text-align:center; }
+  #modalCaption{ display:block; color:#eee; padding-top:12px; font-size:14px; font-family:var(--serif); }
+  .modal .close{ position:absolute; top:-35px; right:-10px; color:#f1f1f1; font-size:36px; font-weight:bold; cursor:pointer; background:none; border:none; line-height:1; }
+  .eqimg{ cursor:zoom-in; }
+  
+  /* ===== mobile / phone ===== */
+  @media (max-width:680px){
+    body{ padding:10px; }
+    .bar{ flex-direction:column; align-items:stretch; gap:8px; } .ctrls{ flex-wrap:wrap; }
+    header{ padding:18px; } .panel{ padding:18px 16px; } .ctx,.prep,footer{ padding-left:16px; padding-right:16px; }
+    .hero{ grid-template-columns:1fr; } .cols{ grid-template-columns:1fr; } .grid{ grid-template-columns:1fr 1fr; } .levers{ grid-template-columns:1fr; }
+    .ltab{ font-size:11px; } .ltab td:first-child{ min-width:0; } .ltab th.hc,.ltab th.hi,.ltab th:nth-child(4),.ltab td.lp{ width:auto; }
+    .ltab td .cic,.ltab td .cii{ font-size:9px; } .ltab input,.btab td input{ width:40px; }
+    .help::after{ width:170px; left:auto; right:-10px; transform:translateY(6px); }
+    .help:hover::after, .help:focus::after { transform:translateY(0); }
+    .equip{ flex-direction:column; } .clab{ width:108px; } .cval{ width:78px; } .legend{ flex-wrap:wrap; }
+    .modal-content{ max-width:95%; max-height:60vh; }
+    .modal .close{ right:0; }
+    /* narrow-screen overflow safety — tables / charts / gauge never exceed the viewport */
+    .ltab{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .ltab thead, .ltab tbody{ display:table; width:100%; }
+    .ltab td.lp{ white-space:normal; }
+    .btab{ display:block; overflow-x:auto; }
+    .chart, .gauge, .statnote, .basis{ max-width:100%; }
+    .glabels{ gap:8px 14px; font-size:10.5px; }
+    .scen{ flex-wrap:wrap; }
+    .stat .val{ font-size:18px; white-space:normal; word-break:break-word; }
+    .equip .eqcard{ width:100%; } .eqimg{ width:48px; height:48px; }
+  }
+  @media (max-width:420px){ .grid{ grid-template-columns:1fr; } .hero{ gap:10px; } }
+  @media print{ body{ background:#fff!important; } .sheet{ backdrop-filter:none; -webkit-backdrop-filter:none; } .cfill,.gfill{ box-shadow:none!important; } .stat .val{ text-shadow:none!important; } .legend b{ opacity:1!important; filter:none!important; } }
+</style>
+<style>
+  /* ===== v2 additions: Simple mode · Send · Calendar ===== */
+  body.simple .ltab,
+  body.simple .labor,
+  body.simple .statnote,
+  body.simple .detail-only{ display:none !important; }
+
+  .actions{ margin:22px 0 4px; display:grid; gap:14px; grid-template-columns:1fr 1fr; }
+  @media(max-width:680px){ .actions{ grid-template-columns:1fr; } }
+  .acard{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .acard.disabled{ opacity:.6; }
+  .acard h4{ margin:0 0 6px; font-size:14px; display:flex; align-items:center; gap:7px; color:var(--ink); }
+  .acard label{ display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  .acard input{ width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink); font-size:13px; }
+  .acard .row2{ display:flex; gap:10px; } .acard .row2>div{ flex:1; }
+  .actbtn{ margin-top:12px; width:100%; padding:10px 14px; border:0; border-radius:9px; background:var(--trust); color:#fff; font-weight:700; font-size:13px; cursor:pointer; transition:.15s; }
+  .actbtn:hover{ filter:brightness(1.08); }
+  .actbtn:disabled{ opacity:.5; cursor:not-allowed; }
+  .actbtn.alt{ background:transparent; color:var(--trust); border:1px solid var(--trust); }
+  .amsg{ margin-top:9px; font-size:12px; min-height:16px; }
+  .amsg.ok{ color:var(--gain); } .amsg.err{ color:var(--warn); } .amsg.muted{ color:var(--muted); }
+</style>
+</head>
+<body data-lang="en">
+<div class="bar no-print">
+  <div class="meta"><span data-t="client">Client</span> <input id="client" placeholder="—">
+    &nbsp;<span data-t="prepared">Date</span> <input type="date" id="pdate" style="width:150px"></div>
+  <div class="ctrls">
+    <span class="fxwrap no-print" id="fxwrap" style="display:none">1₱=<input type="number" step="0.01" id="fxrate" value="2.48" oninput="calcE();calcW();runIntro()">¥</span>
+    <button class="toggle" id="curBtn" onclick="toggleCur()">¥ JPY</button>
+    <button class="toggle" id="langBtn" onclick="toggleLang()">日本語</button>
+    <button class="toggle" id="themeBtn" onclick="toggleTheme()"><span class="ticon"></span><span></span></button>
+    <button class="toggle modeBtn" id="modeBtn" onclick="toggleMode()">Detailed view</button>
+    <button class="btn" onclick="window.print()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 13h8v7H8z"/></svg><span data-t="pdf">Save as PDF</span></button>
+  </div>
+</div>
+
+<div class="sheet">
+  <header>
+    <h1 data-t="title">Smart Energy &amp; Water-Leak ROI Estimator</h1>
+    <p data-t="subtitle">Portfolio demonstration — figures are editable per scenario and show a Conservative–Ideal range. Indicative estimate; confirm via site audit.</p>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab active" onclick="showTab('energy',this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span data-t="tab_energy">Smart Energy Monitoring</span></button>
+    <button class="tab" onclick="showTab('water',this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span data-t="tab_water">Water-Leak Detection</span></button>
+  </div>
+
+  <!-- ENERGY -->
+  <div class="panel active" id="energy">
+    <p class="lead-line" data-t="e_lead">Smart meters + LoRaWAN gateways + a cloud building-intelligence dashboard. <b>Conservative</b> is the cautious estimate, <b>Ideal</b> the optimized case — the real outcome sits between.</p>
+
+    <div class="hero">
+      <div class="stat invest"><div class="k" data-t="h_invest">Investment</div><div class="val" id="e_h_inv">—</div><div class="sub" data-t="h_onetime">one-time + cloud/yr</div></div>
+      <div class="stat"><div class="k" data-t="h_payback">Payback</div><div class="val" id="e_h_pay">—</div><div class="sub" data-t="h_paysub">time to recover</div></div>
+      <div class="stat"><div class="k"><span data-t="h_benefit">Net benefit</span> · <span id="e_h_yl">5</span><span data-t="h_yr">y</span></div><div class="val" id="e_h_ben">—</div><div class="sub"><span data-t="h_roi">ROI</span> <span id="e_h_roi">—</span></div></div>
+    </div>
+    <div class="vstmt" id="e_vstmt">—</div>
+
+    <h3 class="sec"><span data-t="equip_h">The equipment</span></h3>
+    <div class="equip">
+      <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2212%22%20width%3D%2232%22%20height%3D%2240%22%20rx%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M32%2029l6-4%22%2F%3E%3Cpath%20d%3D%22M23%2044h18%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="smart energy meter" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">METER</span></div><div class="eqmeta"><b>DIN-rail smart meter (Class 1)</b><span class="role" data-t="eq_meter">smart energy meter</span></div></div>
+      <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2232%22%20width%3D%2232%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M32%2032V16%22%2F%3E%3Cpath%20d%3D%22M24%2022a11%2011%200%200%201%2016%200%22%2F%3E%3Cpath%20d%3D%22M27.5%2026a6%206%200%200%201%209%200%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2241%22%20r%3D%221.8%22%20fill%3D%22%231565a8%22%2F%3E%3C%2Fsvg%3E" alt="LoRaWAN gateway" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">GATEWAY</span></div><div class="eqmeta"><b>LoRaWAN gateway</b><span class="role" data-t="eq_gw">LoRaWAN gateway</span></div></div>
+    </div>
+
+    <h3 class="sec detail-only"><span data-t="how_h">How the savings happen</span></h3>
+    <p class="lead-line detail-only" data-t="how_intro">The Conservative–Ideal range isn't a guess — it reflects how many of these monitoring-enabled levers get realized on site.</p>
+    <table class="ltab">
+      <thead><tr><th data-t="lt_lever">Saving lever — adjust to your facility</th><th class="hc"><span data-t="conservative">Conservative</span><span class="hcap" data-t="cap_cons">realistic floor</span></th><th class="hi"><span data-t="ideal">Ideal</span><span class="hcap" data-t="cap_ideal">optimized best case</span></th><th data-t="lt_permo">≈ ₱/mo*</th></tr></thead>
+      <tbody>
+        <tr class="lgrp"><td colspan="4"><span class="lvtag kwh">kWh</span> <span data-t="lt_energy">Energy use — % of the kWh part of the bill</span></td></tr>
+        <tr><td><b data-t="lv4_t">Load profiling &amp; scheduling</b> <span class="help" data-tk="bl2">?</span><div class="d" data-t="lv4_d">—</div></td><td><input type="number" step="0.5" id="e_l2c" value="2" oninput="calcE()">%<span class="cic" data-t="cc_4">—</span></td><td><input type="number" step="0.5" id="e_l2i" value="5" oninput="calcE()">%<span class="cii" data-t="ci_4">—</span></td><td class="lp" id="e_l2p">—</td></tr>
+        <tr><td><b data-t="lv5_t">Sub-metering accountability</b> <span class="help" data-tk="bl3">?</span><div class="d" data-t="lv5_d">—</div></td><td><input type="number" step="0.5" id="e_l3c" value="2" oninput="calcE()">%<span class="cic" data-t="cc_5">—</span></td><td><input type="number" step="0.5" id="e_l3i" value="4" oninput="calcE()">%<span class="cii" data-t="ci_5">—</span></td><td class="lp" id="e_l3p">—</td></tr>
+        <tr><td><b data-t="lv6_t">Anomaly &amp; fault alerts</b> <span class="help" data-tk="bl4">?</span><div class="d" data-t="lv6_d">—</div></td><td><input type="number" step="0.5" id="e_l4c" value="1.5" oninput="calcE()">%<span class="cic" data-t="cc_6">—</span></td><td><input type="number" step="0.5" id="e_l4i" value="4" oninput="calcE()">%<span class="cii" data-t="ci_6">—</span></td><td class="lp" id="e_l4p">—</td></tr>
+        <tr><td><b data-t="lv8_t">Continuous optimization</b> <span class="help" data-tk="bl5">?</span><div class="d" data-t="lv8_d">—</div></td><td><input type="number" step="0.5" id="e_l5c" value="1.5" oninput="calcE()">%<span class="cic" data-t="cc_8">—</span></td><td><input type="number" step="0.5" id="e_l5i" value="3" oninput="calcE()">%<span class="cii" data-t="ci_8">—</span></td><td class="lp" id="e_l5p">—</td></tr>
+        <tr class="lsum"><td data-t="lt_esum">= Energy savings (sum)</td><td id="e_esumc">—</td><td id="e_esumi">—</td><td class="lp" id="e_esump">—</td></tr>
+        <tr class="lgrp"><td colspan="4"><span class="lvtag kw">kW</span> <span data-t="lt_demand">Peak demand — % of the kW demand charge</span></td></tr>
+        <tr><td><b data-t="lv2_t">Peak shaving</b> <span class="help" data-tk="bpk">?</span><div class="d" data-t="lv2_d">—</div></td><td><input type="number" step="0.5" id="e_prc" value="5" oninput="calcE()">%<span class="cic" data-t="cc_2">—</span></td><td><input type="number" step="0.5" id="e_pri" value="12" oninput="calcE()">%<span class="cii" data-t="ci_2">—</span></td><td class="lp" id="e_dsip">—</td></tr>
+        <tr><td><b data-t="lv3_t">Power-factor correction</b> <span class="help" data-tk="bpf">?</span><div class="d" data-t="lv3_d">—</div></td><td colspan="3" class="lnote" data-t="lv3_note">—</td></tr>
+        <tr class="lgrp2"><td colspan="4"><span class="lvtag cmp">RA 11285</span> <b data-t="lv7_t">Compliance automation</b> — <span data-t="lv7_d">—</span></td></tr>
+      </tbody>
+    </table>
+    <div class="labor">
+      <div class="labhd"><span class="lvtag lab">labor</span> <b data-t="lab_h">Manual meter reading — staff time freed</b> <span class="help" data-tk="blab">?</span></div>
+      <div class="labrow">
+        <label><span data-t="lab_staff">Staff</span><input type="number" step="1" id="e_lbn" value="2" oninput="calcE()"></label>
+        <label><span data-t="lab_hrs">Hrs/day</span><input type="number" step="0.5" id="e_lbh" value="1.5" oninput="calcE()"></label>
+        <label><span data-t="lab_days">Days/mo</span><input type="number" step="1" id="e_lbd" value="22" oninput="calcE()"></label>
+        <label><span data-t="lab_rate">₱/hr</span><input type="number" step="10" id="e_lbr" value="160" oninput="calcE()"></label>
+        <span class="labres">=&nbsp;<b id="e_labp">—</b>&nbsp;<span data-t="lab_per">/mo</span></span>
+      </div>
+    </div>
+    <p class="lead-line detail-only" style="font-size:11px;margin-top:6px" data-t="lt_foot">* ≈ ₱/mo at the Ideal %, on this facility's bill. Benchmarks are industry-typical — monitoring systems commonly yield 5–15% overall; tune each lever per your use case.</p>
+    <div class="statnote"><span class="sh" data-t="stat_h">Why a range, not one number — the statistics</span><span data-t="stat_body">—</span></div>
+
+    <h3 class="sec" data-t="inputs">Your facility — inputs &amp; assumptions</h3>
+    <div class="grid">
+      <div><label><span data-t="i_bill">Monthly electricity bill (₱)</span> <span class="help" data-tip="" data-tk="i_bill">?</span></label><input type="number" id="e_bill" value="900000" oninput="calcE()"></div>
+      <div><label><span data-t="i_rate">Meralco rate (₱/kWh)</span> <span class="help" data-tk="i_rate">?</span></label><input type="number" id="e_rate" value="14.48" step="0.01" oninput="calcE()"></div>
+      <div><label><span data-t="i_esc">Annual rate escalation (%)</span> <span class="help" data-tk="i_esc">?</span></label><input type="number" id="e_esc" value="5" oninput="calcE()"></div>
+      <div><label><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="e_yrs" value="5" oninput="calcE()"></div>
+      <div><label><span data-t="i_pts">No. of energy meters</span> <span class="help" data-tk="i_pts">?</span></label><input type="number" id="e_pts" value="11" oninput="calcE()"></div>
+      <div><label><span data-t="i_ppc">Cost per meter (₱)</span> <span class="help" data-tk="i_ppc">?</span></label><input type="number" id="e_ppc" value="16000" oninput="calcE()"></div>
+      <div><label><span data-t="i_setup">Gateways + dashboard setup (₱)</span> <span class="help" data-tk="i_setup">?</span></label><input type="number" id="e_setup" value="130000" oninput="calcE()"></div>
+      <div><label><span data-t="i_opex">Cloud subscription — per year (₱)</span> <span class="help" data-tk="i_opex">?</span></label><input type="number" id="e_opex" value="8000" oninput="calcE()"></div>
+    </div>
+
+    <div class="cols" style="margin-top:18px">
+      <div class="card cost">
+        <div class="rhdr"><span></span></div>
+        <div class="rrow"><span class="lbl" data-t="r_kwh">Estimated consumption / month <span class="help" data-tk="r_kwh">?</span></span><div class="vals"><span class="v single" id="e_kwh">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_capex">Total investment — one-time (CapEx) <span class="help" data-tk="r_capex">?</span></span><div class="vals"><span class="v single" id="e_cap">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_cloudyr">Cloud subscription — per year (recurring) <span class="help" data-tk="r_cloudyr">?</span></span><div class="vals"><span class="v single" id="e_cloudyr">—</span></div></div>
+        <div class="rrow"><span class="lbl"><span data-t="r_cloudtot">Cloud cost over </span><span id="e_cloudyl">5</span><span data-t="r_yrs2"> yrs</span> <span class="help" data-tk="r_cloudtot">?</span></span><div class="vals"><span class="v single" id="e_cloudtot">—</span></div></div>
+      </div>
+      <div class="card gain">
+        <div class="rhdr"><span class="cons" data-t="conservative">Conservative</span><span class="ideal" data-t="ideal">Ideal</span></div>
+        <div class="rrow big"><span class="lbl" data-t="r_msave">Monthly net savings <span class="help" data-tk="r_msave">?</span></span><div class="vals"><span class="v cons" id="e_mc">—</span><span class="v ideal" id="e_mi">—</span></div></div>
+        <div class="rrow payback"><span class="lbl" data-t="r_payback">Simple payback <span class="help" data-tk="r_payback">?</span></span><div class="vals"><span class="v cons" id="e_pc">—</span><span class="v ideal" id="e_pi">—</span></div></div>
+        <div class="rrow big"><span class="lbl"><span id="e_yl">5</span><span data-t="r_netben">-yr net benefit</span> <span class="help" data-tk="r_netben">?</span></span><div class="vals"><span class="v cons" id="e_nc">—</span><span class="v ideal" id="e_ni">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_roi">Return on investment <span class="help" data-tk="r_roi">?</span></span><div class="vals"><span class="v cons" id="e_rc">—</span><span class="v ideal" id="e_ri">—</span></div></div>
+      </div>
+    </div>
+
+    <h3 class="sec"><span data-t="demand_h">Peak demand &amp; charges</span></h3>
+    <div class="grid">
+      <div><label><span data-t="i_pkw">Peak demand (kW)</span> <span class="help" data-tk="i_pkw">?</span></label><input type="number" id="e_pkw" value="480" oninput="calcE()"></div>
+      <div><label><span data-t="i_dch">Demand charge (₱/kW-mo)</span> <span class="help" data-tk="i_dch">?</span></label><input type="number" id="e_dch" value="470" oninput="calcE()"></div>
+      <div><label><span data-t="i_thr">Demand penalty threshold (kW)</span> <span class="help" data-tk="i_thr">?</span></label><input type="number" id="e_thr" value="500" oninput="calcE()"></div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div class="card cost"><div class="rhdr"><span></span></div>
+        <div class="rrow"><span class="lbl" data-t="r_dnow">Demand charge / month (now) <span class="help" data-tk="r_dnow">?</span></span><div class="vals"><span class="v single" id="e_dnow">—</span></div></div></div>
+      <div class="card gain"><div class="rhdr"><span class="cons" data-t="conservative">Conservative</span><span class="ideal" data-t="ideal">Ideal</span></div>
+        <div class="rrow big"><span class="lbl" data-t="r_dsav">Demand-charge savings / month <span class="help" data-tk="r_dsav">?</span></span><div class="vals"><span class="v cons" id="e_dsc">—</span><span class="v ideal" id="e_dsi">—</span></div></div></div>
+    </div>
+    <h3 class="sec" style="margin-top:16px"><span data-t="viz_demand">Peak demand vs. penalty threshold</span></h3>
+    <div class="gauge" id="e_gauge"></div>
+    <div class="subnote" data-t="demand_note">—</div>
+
+    <div class="scen no-print"><span style="font-size:11px;color:var(--muted);align-self:center;padding:0 7px" data-t="scen_show">Show</span>
+      <button data-s="both" class="on" onclick="setScen('both')" data-t="scen_both">Both</button>
+      <button data-s="cons" onclick="setScen('cons')" data-t="conservative">Conservative</button>
+      <button data-s="ideal" onclick="setScen('ideal')" data-t="ideal">Ideal</button></div>
+    <h3 class="sec"><span data-t="viz_savings">Annual savings</span></h3>
+    <div class="chart" id="e_chart1"></div>
+    <h3 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h3>
+    <div class="legend"><span class="lghint" data-t="lg_click">click to filter:</span><b data-series="cons" onclick="toggleSeries('cons')" style="color:var(--gain-soft)">▮ <span data-t="conservative">Conservative</span></b><b data-series="ideal" onclick="toggleSeries('ideal')" style="color:var(--gain)">▮ <span data-t="ideal">Ideal</span></b></div>
+    <div class="chart" id="e_chart2"></div>
+  </div>
+
+  <!-- WATER -->
+  <div class="panel" id="water">
+    <p class="lead-line" data-t="w_lead">Leak-detection (conductivity) cable protecting wet-risk critical areas — server / UPS / HUB rooms. Value is <b>damage avoidance</b>, not utility savings. Not water metering (utility metering is a separate solution class).</p>
+
+    <div class="hero">
+      <div class="stat invest"><div class="k" data-t="h_invest">Investment</div><div class="val" id="w_h_inv">—</div><div class="sub" data-t="h_onetime">one-time + cloud/yr</div></div>
+      <div class="stat"><div class="k" data-t="h_payback">Payback</div><div class="val" id="w_h_pay">—</div><div class="sub" data-t="h_paysub">time to recover</div></div>
+      <div class="stat"><div class="k"><span data-t="h_benefit">Net benefit</span> · <span id="w_h_yl">5</span><span data-t="h_yr">y</span></div><div class="val" id="w_h_ben">—</div><div class="sub"><span data-t="h_roi">ROI</span> <span id="w_h_roi">—</span></div></div>
+    </div>
+    <div class="vstmt" id="w_vstmt">—</div>
+
+    <h3 class="sec"><span data-t="equip_h">The equipment</span></h3>
+    <div class="equip">
+      <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M32%2012c0%200%2013%2015%2013%2025a13%2013%200%200%201-26%200c0-10%2013-25%2013-25z%22%2F%3E%3Cpath%20d%3D%22M26%2039a6%206%200%200%200%2012%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="conductivity leak sensor" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">LEAK<br>SENSOR</span></div><div class="eqmeta"><b>Conductivity leak sensor</b><span class="role" data-t="eq_leak">leak sensor — spot + rope cable</span></div></div>
+      <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2232%22%20width%3D%2232%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M32%2032V16%22%2F%3E%3Cpath%20d%3D%22M24%2022a11%2011%200%200%201%2016%200%22%2F%3E%3Cpath%20d%3D%22M27.5%2026a6%206%200%200%201%209%200%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2241%22%20r%3D%221.8%22%20fill%3D%22%231565a8%22%2F%3E%3C%2Fsvg%3E" alt="LoRaWAN gateway" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">GATEWAY</span></div><div class="eqmeta"><b>LoRaWAN gateway</b><span class="role" data-t="eq_gw">LoRaWAN gateway</span></div></div>
+    </div>
+
+    <div class="statnote"><span class="sh" data-t="stat_h">Why a range, not one number — the statistics</span><span data-t="w_stat_body">—</span></div>
+
+    <h3 class="sec" data-t="inputs">Inputs &amp; assumptions</h3>
+    <div class="grid">
+      <div><label><span data-t="i_inc">Cost of one water-damage incident (₱)</span> <span class="help" data-tk="i_inc">?</span></label><input type="number" id="w_inc" value="500000" oninput="calcW()"></div>
+      <div><label><span data-t="i_wcons">Annual likelihood avoided — Conservative (%)</span> <span class="help" data-tk="i_wcons">?</span></label><input type="number" id="w_cons" value="20" oninput="calcW()"></div>
+      <div><label><span data-t="i_wideal">Annual likelihood avoided — Ideal (%)</span> <span class="help" data-tk="i_wideal">?</span></label><input type="number" id="w_ideal" value="60" oninput="calcW()"></div>
+      <div><label><span data-t="i_wpts">No. of leak-detection zones</span> <span class="help" data-tk="i_wpts">?</span></label><input type="number" id="w_pts" value="6" oninput="calcW()"></div>
+      <div><label><span data-t="i_wppc">Cost per zone (₱)</span> <span class="help" data-tk="i_wppc">?</span></label><input type="number" id="w_ppc" value="9000" oninput="calcW()"></div>
+      <div><label><span data-t="i_wsetup">Gateway + setup (₱)</span> <span class="help" data-tk="i_wsetup">?</span></label><input type="number" id="w_setup" value="75000" oninput="calcW()"></div>
+      <div><label><span data-t="i_wopex">Subscription — monthly (₱)</span> <span class="help" data-tk="i_wopex">?</span></label><input type="number" id="w_opex" value="2000" oninput="calcW()"></div>
+      <div><label><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="w_yrs" value="5" oninput="calcW()"></div>
+    </div>
+
+    <div class="cols" style="margin-top:18px">
+      <div class="card cost">
+        <div class="rhdr"><span></span></div>
+        <div class="rrow"><span class="lbl" data-t="r_capex">Total investment — one-time (CapEx) <span class="help" data-tk="r_capex">?</span></span><div class="vals"><span class="v single" id="w_cap">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_subyr">Subscription — per year (recurring) <span class="help" data-tk="r_subyr">?</span></span><div class="vals"><span class="v single" id="w_subyr">—</span></div></div>
+        <div class="rrow"><span class="lbl"><span data-t="r_subtot">Subscription over </span><span id="w_subyl">5</span><span data-t="r_yrs2"> yrs</span></span><div class="vals"><span class="v single" id="w_subtot">—</span></div></div>
+      </div>
+      <div class="card gain">
+        <div class="rhdr"><span class="cons" data-t="conservative">Conservative</span><span class="ideal" data-t="ideal">Ideal</span></div>
+        <div class="rrow big"><span class="lbl" data-t="r_riskav">Annual risk exposure avoided <span class="help" data-tk="r_riskav">?</span></span><div class="vals"><span class="v cons" id="w_gc">—</span><span class="v ideal" id="w_gi">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_anet">Annual net benefit <span class="help" data-tk="r_anet">?</span></span><div class="vals"><span class="v cons" id="w_ac">—</span><span class="v ideal" id="w_ai">—</span></div></div>
+        <div class="rrow payback"><span class="lbl" data-t="r_payback">Simple payback <span class="help" data-tk="r_payback">?</span></span><div class="vals"><span class="v cons" id="w_pc">—</span><span class="v ideal" id="w_pi">—</span></div></div>
+        <div class="rrow big"><span class="lbl"><span id="w_yl">5</span><span data-t="r_netben">-yr net benefit</span> <span class="help" data-tk="r_netben">?</span></span><div class="vals"><span class="v cons" id="w_nc">—</span><span class="v ideal" id="w_ni">—</span></div></div>
+        <div class="rrow"><span class="lbl" data-t="r_roi">Return on investment <span class="help" data-tk="r_roi">?</span></span><div class="vals"><span class="v cons" id="w_rc">—</span><span class="v ideal" id="w_ri">—</span></div></div>
+      </div>
+    </div>
+
+    <div class="scen no-print"><span style="font-size:11px;color:var(--muted);align-self:center;padding:0 7px" data-t="scen_show">Show</span>
+      <button data-s="both" class="on" onclick="setScen('both')" data-t="scen_both">Both</button>
+      <button data-s="cons" onclick="setScen('cons')" data-t="conservative">Conservative</button>
+      <button data-s="ideal" onclick="setScen('ideal')" data-t="ideal">Ideal</button></div>
+    <h3 class="sec"><span data-t="viz_benefit">Annual net benefit</span></h3>
+    <div class="chart" id="w_chart1"></div>
+    <h3 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h3>
+    <div class="legend"><span class="lghint" data-t="lg_click">click to filter:</span><b data-series="cons" onclick="toggleSeries('cons')" style="color:var(--gain-soft)">▮ <span data-t="conservative">Conservative</span></b><b data-series="ideal" onclick="toggleSeries('ideal')" style="color:var(--gain)">▮ <span data-t="ideal">Ideal</span></b></div>
+    <div class="chart" id="w_chart2"></div>
+  </div>
+
+  <div class="actions no-print">
+    <div class="acard" id="emailCard">
+      <h4>✉️ <span data-t="act_send">Email to client</span></h4>
+      <label data-t="em_to">Client email</label>
+      <input type="email" id="em_to" placeholder="client@company.com" autocomplete="off">
+      <button class="actbtn" id="em_btn" onclick="openEmail()"><span data-t="em_open">Open email (ready to send)</span></button>
+      <button class="actbtn alt" onclick="copyEmail()"><span data-t="em_copy">📋 Copy email text (paste anywhere)</span></button>
+      <div class="amsg muted" id="em_msg"></div>
+      <a href="#" onclick="toggleSendSetup();return false" style="display:inline-block;margin-top:10px;font-size:11px;color:var(--trust)"><span data-t="em_setup_link">⚙ Sending setup (one-time)</span></a>
+      <div id="sendSetup" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:10px">
+        <label data-t="em_repname">Your name (for the signature)</label><input type="text" id="em_repname" autocomplete="off">
+        <button class="actbtn alt" onclick="saveSendSetup()"><span data-t="em_savesetup">Save setup</span></button>
+        <div class="hint" style="font-size:11px;color:var(--muted);margin-top:8px" data-t="em_hint">Desktop mail (Thunderbird/Outlook): use “Open email”. Webmail (Roundcube): use “Copy email” then paste into a new message.</div>
+      </div>
+    </div>
+    <div class="acard">
+      <h4>📅 <span data-t="act_cal">Schedule the follow-up</span></h4>
+      <label data-t="cal_title_l">Title</label>
+      <input type="text" id="cal_title" value="">
+      <div class="row2">
+        <div><label data-t="cal_date_l">Date</label><input type="date" id="cal_date"></div>
+        <div><label data-t="cal_time_l">Time</label><input type="time" id="cal_time" value="10:00"></div>
+      </div>
+      <button class="actbtn" onclick="downloadICS()"><span data-t="cal_make">📅 Download meeting invite (.ics)</span></button>
+      <div class="amsg muted" id="cal_msg"></div>
+      <div class="hint" style="font-size:11px;color:var(--muted);margin-top:6px" data-t="cal_hint">Opens in any calendar (Thunderbird / Outlook / Apple). Attach it to the email so the client gets the invite too.</div>
+    </div>
+  </div>
+
+  <div class="ctx">
+    <h3 data-t="why_h">Why act now</h3>
+    <ul id="why_list"></ul>
+  </div>
+  <div class="prep">
+    <div class="prepby" data-t="prep_by">Prepared by</div>
+    <div class="prepname">Jeromy Capsa</div>
+    <div class="preprole" data-t="prep_role">Solutions Engineer · Portfolio Demonstration</div>
+  </div>
+  <footer id="footer"></footer>
+</div>
+
+<!-- Modal for Equipment Images -->
+<div id="imgModal" class="modal" onclick="closeModal(event)">
+  <div class="modal-wrapper">
+    <button class="close" onclick="closeModal(event)">&times;</button>
+    <img class="modal-content" id="modalImg">
+    <div id="modalCaption"></div>
+  </div>
+</div>
+
+<script>
+function openModal(el) {
+  const img = el.querySelector('img');
+  if(!img || img.style.display === 'none') return;
+  const modal = document.getElementById('imgModal');
+  document.getElementById('modalImg').src = img.src;
+  document.getElementById('modalCaption').innerText = img.alt || '';
+  modal.style.display = 'flex';
+  setTimeout(() => modal.classList.add('show'), 10);
+}
+function closeModal(e) {
+  if(e.target.id !== 'imgModal' && e.target.className !== 'close') return;
+  const modal = document.getElementById('imgModal');
+  modal.classList.remove('show');
+  setTimeout(() => modal.style.display = 'none', 300);
+}
+// Add tabindex to helps for mobile tapping
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.help').forEach(el => el.setAttribute('tabindex', '0'));
+});
+
+/* ---------------- i18n ---------------- */
+const T={
+  client:["Client","顧客"], prepared:["Date","日付"], pdf:["Save as PDF","PDF保存"], dark:["Dark","ダーク"], light:["Light","ライト"],
+  prep_by:["Prepared by","作成者"], prep_role:["Solutions Engineer · Portfolio Demonstration","ソリューションエンジニア · ポートフォリオ・デモ"],
+  title:["Smart Energy & Water-Leak ROI Estimator","スマート電力・漏水検知 ROI試算"],
+  subtitle:["Portfolio demonstration — figures are editable per scenario and show a Conservative–Ideal range. Indicative estimate; confirm via site audit.","ポートフォリオ・デモ — 各数値はシナリオごとに編集可能。保守的〜理想的の範囲で表示します。参考値であり、現地調査でご確認ください。"],
+  tab_energy:["Smart Energy Monitoring","スマート電力モニタリング"], tab_water:["Water-Leak Detection","漏水検知"],
+  e_lead:["Smart meters + LoRaWAN gateways + a cloud building-intelligence dashboard. <b>Conservative</b> is the cautious estimate, <b>Ideal</b> the optimized case — the real outcome sits between.","スマートメーター + LoRaWANゲートウェイ + クラウドBIダッシュボード。<b>保守的</b>は控えめな試算、<b>理想的</b>は最適化時。実際はその間に位置します。"],
+  w_lead:["Leak-detection (conductivity) cable protecting wet-risk critical areas — server / UPS / HUB rooms. Value is <b>damage avoidance</b>, not utility savings. Not water metering (utility metering is a separate solution class).","漏水検知（導電）ケーブルでサーバー/UPS/HUB室などの水濡れリスク重要エリアを保護。価値は<b>被害回避</b>であり料金削減ではありません。水道メーター計測ではありません（メーター計測は別ソリューションです）。"],
+  h_invest:["Investment","初期投資"], h_payback:["Payback","投資回収"], h_benefit:["Net benefit","純利益"], h_yr:["y","年"], h_roi:["ROI","ROI"],
+  h_onetime:["one-time + cloud/yr","初期 + 年額クラウド"], h_paysub:["time to recover","回収までの期間"],
+  inputs:["Your facility — inputs & assumptions","施設情報 — 入力 & 前提"], conservative:["Conservative","保守的"], ideal:["Ideal","理想的"],
+  cap_cons:["realistic floor · no extra to buy","現実的な下限 · 追加購入なし"], cap_ideal:["optimized best case · over time","最適化後のベスト · 時間をかけて"],
+  i_bill:["Monthly electricity bill (₱)","月間電気料金（₱）"], i_rate:["Meralco rate (₱/kWh)","電力単価（₱/kWh）"], i_esc:["Annual rate escalation (%)","年間料金上昇率（%）"],
+  i_cons:["Energy savings — Conservative (%)","電力削減 — 保守的（%）"], i_ideal:["Energy savings — Ideal (%)","電力削減 — 理想的（%）"], i_yrs:["Horizon (years)","試算期間（年）"],
+  i_thr:["Demand penalty threshold (kW)","需要ペナルティ閾値（kW）"], viz_demand:["Peak demand vs. penalty threshold","ピーク需要 対 ペナルティ閾値"],
+  g_now:["Peak now","現状ピーク"], g_after:["With system","導入後"], g_thr:["Penalty threshold","ペナルティ閾値"],
+  basis_h:["What makes Conservative vs Ideal — the only assumptions that differ","保守的と理想的の違い — 異なる前提はこれだけ"],
+  basis_driver:["Driver","要因"], basis_intro:["Everything else (investment, bill, rates) is identical. Only these two assumptions change between the columns — that is the entire basis for the range:","その他（投資・請求額・単価）は全て同一。列間で変わるのはこの2つの前提のみ — これが範囲の根拠の全てです："],
+  basis_energy:["Energy savings (on the kWh part of the bill)","電力削減（請求額のkWh部分）"], basis_peak:["Peak-demand reduction (on the kW demand charge)","ピーク需要削減（kW需要料金）"],
+  basis_result:["→ resulting monthly saving","→ 結果の月間削減額"],
+  how_h:["How the savings happen","削減が生まれる仕組み"],
+  how_intro:["Savings come from three streams — <span style='color:var(--gain);font-weight:700'>energy %</span> (kWh levers), <span style='color:var(--trust);font-weight:700'>demand %</span> (peak kW), and <span style='color:var(--trust);font-weight:700'>labour</span> (staff freed from manual reading). Each has a researched benchmark you can adjust per facility, and they're <b>added up</b> — built bottom-up, not guessed. <b style='color:var(--gain-soft)'>Conservative</b> = the realistic floor you'd capture just by acting on the live data (scheduling, fixing waste) — <b>no extra equipment to buy</b>. <b style='color:var(--gain)'>Ideal</b> = the optimized best case over time. We deliberately <b>under-promise</b> — standard energy measurement &amp; verification practice (IPMVP).","削減は3つの流れから — <span style='color:var(--gain);font-weight:700'>電力%</span>（kWhレバー）、<span style='color:var(--trust);font-weight:700'>需要%</span>（ピークkW）、<span style='color:var(--trust);font-weight:700'>人件費</span>（手動検針からの解放）。各々に調査済みベンチマークがあり施設ごとに調整可能、<b>積み上げ</b>で算出 — 推測ではありません。<b style='color:var(--gain-soft)'>保守的</b>＝ライブデータに基づく運用調整（スケジュール、無駄是正）だけで得られる<b>現実的な下限（追加購入なし）</b>。<b style='color:var(--gain)'>理想的</b>＝時間をかけた最適化後のベスト。意図的に<b>控えめ</b>に — 標準的なエネルギー計測・検証（IPMVP）の手法です。"],
+  lv1_t:["Eliminate manual meter reading","手動検針の廃止"], lv1_d:["Live readings replace site-by-site rounds — fewer labor hours, no transcription errors, instant alerts.","ライブ計測が巡回検針に代わり、工数削減・転記ミスゼロ・即時アラート。"],
+  lv2_t:["Peak shaving — avoid the spike charge","ピークカット — スパイク料金を回避"], lv2_d:["Meralco charges extra for your single biggest power spike (kW), not just total usage. If everything switches on at once — say 9am — that one spike is billed all month; staggering it shaves the bill.","Meralcoは合計使用量だけでなく、最大の電力スパイク（kW）に追加課金します。全機器が一斉に起動すると（例：午前9時）その1回のスパイクが1ヶ月課金され続ける — 時間をずらせば削減。"],
+  lv3_t:["Power-factor correction","力率改善"], lv3_d:["Hold power factor ≥ 85% to avoid Meralco's PF penalty.","力率85%以上を維持しMeralcoの力率ペナルティを回避。"],
+  lv4_t:["Smart scheduling — catch off-hours waste","スマートスケジュール — 時間外の無駄を検出"], lv4_d:["The dashboard shows which equipment runs when — so aircon or lights left on overnight or on weekends get caught and switched off, like a timer for the whole building.","どの機器がいつ動いているかを表示 — 夜間や週末に点けっぱなしの空調・照明を検出して停止、建物全体のタイマーのように。"],
+  lv5_t:["Per-area metering — see who uses what","エリア別計量 — 誰が何を使うか"], lv5_d:["Instead of one bill for the whole building, each floor, shop, or department gets its own reading — so you quickly see if one tenant or one machine is eating most of the power, then bill them for it or fix it.","建物全体で1つの請求ではなく、各フロア・店舗・部門ごとに計測 — どのテナントや機器が電力の大半を使っているか一目で分かり、課金または是正できます。"],
+  lv6_t:["Instant fault alerts","即時の異常アラート"], lv6_d:["The system pings you the moment a machine draws more than normal — like a chiller stuck running 24/7 or a failing motor — so you catch it in hours, not on next month's shock bill.","機器が通常より多く電力を引いた瞬間に通知 — 24時間動き続ける冷却機や故障しかけのモーターなど — 翌月の高額請求ではなく数時間で発見。"],
+  lv7_t:["Compliance automation","コンプライアンス自動化"], lv7_d:["Auto monthly records + DOE reporting (RA 11285) — avoid the ₱1M fine, qualify for BOI incentives.","月次記録とDOE報告を自動化（RA11285）— ₱100万の罰金を回避しBOI優遇の対象に。"],
+  lv8_t:["Ongoing tune-ups — savings don't fade","継続的なチューンアップ — 効果が薄れない"], lv8_d:["Building settings drift over time — someone overrides a thermostat, a schedule slips back. The dashboard keeps spotting these and re-tuning, like a regular tune-up so the savings don't slowly fade away.","建物の設定は時間とともにずれます — 誰かが温度を上書き、スケジュールが崩れる。ダッシュボードが検出し再調整、定期点検のように効果が薄れません。"],
+  lv3_note:["A low 'power factor' (electrical inefficiency, under 85%) triggers a Meralco surcharge — correcting it removes that extra charge. A separate line-item saving; check it on the bill.","低い力率（電気的非効率、85%未満）はMeralcoの追加料金の対象 — 改善でその追加料金を解消。別枠の削減、請求書でご確認ください。"],
+  lt_lever:["Saving lever — adjust to your facility","削減レバー — 施設に合わせて調整"], lt_permo:["Saving / mo","削減/月"],
+  cc_4:["catch the obvious overnight / weekend waste","明らかな夜間・週末の無駄を是正"], ci_4:["full scheduling across every load","全負荷の完全スケジュール化"],
+  cc_5:["meter the main areas, act on the biggest user","主要エリアを計量、最大使用者に対処"], ci_5:["full per-tenant metering + bill-back","全テナント計量＋課金"],
+  cc_6:["catch the big obvious faults","大きな明白な故障を検知"], ci_6:["tuned alerts on every load","全負荷に調整済みアラート"],
+  cc_8:["an occasional re-tune","時々の再調整"], ci_8:["continuous monitoring keeps it dialed in","継続監視で常に最適化"],
+  cc_2:["stagger the few biggest loads","最大級の負荷だけずらす"], ci_2:["active demand management all day","終日の能動的な需要管理"],
+  equip_h:["The equipment","機器"], eq_meter:["smart energy meter","スマート電力メーター"], eq_gw:["LoRaWAN gateway","LoRaWANゲートウェイ"], eq_leak:["leak sensor — spot + rope cable","漏水センサー — スポット＋ロープケーブル"], eq_ds:["Datasheet ↗","データシート ↗"],
+  stat_h:["Why a range, not one number — the statistics","なぜ単一値でなく範囲か — 統計的根拠"],
+  stat_body:["Savings depend on how much waste a facility actually has — Company A may run equipment all night; Company B is already tight. So each lever is a <b>probability distribution</b>, not a fixed figure. The <b>Conservative</b> value is a floor most facilities meet (a high-confidence lower bound); the <b>Ideal</b> is the upside for high-opportunity sites; the most likely outcome is the <b>average — the midpoint</b>. The U.S. DOE / Berkeley figures are themselves averages across hundreds of buildings, so this spread is <b>measured, not assumed</b>. Method: Monte-Carlo-style uncertainty modelling + <b>IPMVP</b>, the international standard for measuring &amp; verifying energy savings (which requires a quantified uncertainty band).","削減量は施設に実際にある無駄の量に依存します — A社は終日機器を稼働、B社は既に効率的、というように。したがって各レバーは固定値ではなく<b>確率分布</b>です。<b>保守的</b>はほとんどの施設が満たす下限（高信頼の下界）、<b>理想的</b>は改善余地の大きい施設の上振れ、最も起こりやすい結果は<b>平均（中央値）</b>です。米DOE／バークレーの数値自体が数百棟の平均であり、このばらつきは<b>実測であり仮定ではありません</b>。手法：モンテカルロ的不確実性モデリング＋<b>IPMVP</b>（エネルギー削減の計測・検証の国際標準。定量的な不確実性帯を要求）。"],
+  w_stat_body:["Water leaks account for <b>10% to 25% of total annual facility maintenance costs</b> (IFMA / BOMA). Rather than relying on reactive 'fix-it-when-it-breaks' methods, industry standards like <b>ASHRAE 180</b> emphasize proactive moisture monitoring. The <b>Conservative</b> probability (20%) is the baseline likelihood of a standard facility experiencing a disruptive leak event annually. The <b>Ideal</b> (60%) models aging infrastructure or high-risk zones (server rooms, HVAC pans) where repeat leaks are highly probable. IoT monitoring shifts these incidents from costly operational disruptions to minor, low-severity maintenance events.","水漏れは、ファシリティマネジメントのベンチマーク（IFMA / BOMA）によれば、<b>年間の施設保守・修繕費用の10%〜25%</b>を占めます。「壊れたら直す」事後対応ではなく、<b>ASHRAE 180</b>などの業界標準は事前予防的な水分監視を強調しています。<b>保守的</b>な確率（20%）は、標準的な施設が年間で破壊的な漏水イベントを経験するベースラインの確率です。<b>理想的</b>（60%）は、老朽化したインフラや高リスクゾーン（サーバー室、空調ドレン等）で複数の漏水が高い確率で発生する状況をモデル化しています。IoT監視により、これらは高額な運用停止から軽微な保守イベントへと移行します。"],
+  tip_bl1:["Mostly labor + faster waste detection; small direct kWh — removes the blind spots between manual rounds. Basis: 1–2%.","主に人件費＋早期の無駄検知。手動巡回の死角を解消。根拠：1〜2%。"],
+  tip_bl2:["Turning HVAC and lighting off when no one's there typically saves 2–8% of the bill. Source: U.S. Department of Energy / Pacific Northwest National Lab studies.","誰もいない時に空調・照明を消すと通常 請求の2〜8%削減。出典：米エネルギー省／太平洋岸北西国立研究所の研究。"],
+  tip_bl3:["When each area is metered separately, waste finally becomes visible (and bill-able) — metered buildings use about 10–20% less. Source: Berkeley Lab / U.S. Dept. of Energy.","各エリアを別々に計量すると無駄が可視化され課金可能に — 計量された建物は約10〜20%少ない使用量。出典：バークレー研究所／米エネルギー省。"],
+  tip_bl4:["Broken or wrongly-set equipment (a chiller running 24/7, a stuck valve) quietly accounts for ~29% of a building's energy; instant alerts recover a chunk of it (≈5–15%). Source: ASHRAE engineering standards.","故障・誤設定の機器（24時間動く冷却機、固着したバルブ）は静かに建物エネルギーの約29%を占める。即時アラートでその一部（約5〜15%）を回収。出典：ASHRAE技術基準。"],
+  tip_bl5:["Savings fade as settings drift (people override thermostats, schedules slip). Buildings that keep monitoring + re-tuning save about 9–11% on average. Source: Berkeley National Lab.","設定がずれると効果は薄れます（温度の上書き、スケジュールの崩れ）。監視と再調整を続ける建物は平均約9〜11%削減。出典：バークレー国立研究所。"],
+  tip_bpk:["Demand charges bill on peak kW. Shifting/curtailing peaks ≈ 5–12% of the demand line — and keeps you under the penalty threshold.","需要料金はピークkWに課金。ピークの移行/抑制で需要料金の約5〜12%、かつ閾値以下を維持。"],
+  tip_bpf:["Power factor < 85% triggers a Meralco surcharge; correction removes it — a separate bill-line saving.","力率85%未満はMeralcoの追加料金対象。改善で解消 — 別枠の請求削減。"],
+  lab_h:["Manual meter reading — staff time freed","手動検針 — 解放される人員時間"], lab_staff:["Staff","人数"], lab_hrs:["Hrs/day","時間/日"], lab_days:["Days/mo","日/月"], lab_rate:["₱/hr","₱/時"], lab_per:["/mo","/月"],
+  tip_blab:["Labor freed = staff × hrs/day × days/mo × ₱/hr. Basis: a PH Facilities Engineer earns ≈ ₱25,000–₱32,000/mo (JobStreet & Indeed, 2026) ≈ ₱160/hr at 22 days × 8 hrs. Live readings replace manual rounds + transcription.","解放される人件費 = 人数 × 時間/日 × 日/月 × ₱/時。根拠：フィリピンのファシリティエンジニアの月給は約₱25,000〜32,000（JobStreet・Indeed 2026）≈ 22日×8時間で₱160/時。ライブ計測が巡回検針と転記を代替。"],
+  lt_energy:["Energy use — % of the kWh part of the bill","使用量 — 請求kWh部分の%"], lt_demand:["Peak demand — % of the kW demand charge","ピーク需要 — kW需要料金の%"],
+  lt_esum:["= Energy savings (sum of levers)","= 電力削減（レバー合計）"],
+  lt_foot:["Monthly-saving = the ₱ range at your Conservative→Ideal %, on this bill (<span style='color:var(--gain-soft)'>left = Conservative</span>, <span style='color:var(--gain)'>right = Ideal</span>). Each lever's benchmark comes from U.S. Department of Energy / Berkeley Lab research (smart monitoring saves about 5–16% of a building's energy overall); the defaults are deliberately conservative slices so they don't double-count. Labour basis: a PH Facilities Engineer earns ≈ ₱25,000–32,000/mo (JobStreet, Indeed 2026). Hover <b>?</b> on any lever for its plain-English source; tune each per your facility.","各レバーのベンチマークは米エネルギー省／バークレー研究所の研究に基づきます（スマート監視で建物エネルギー全体の約5〜16%削減）。デフォルトは二重計上を避けるため控えめな配分です。人件費根拠：フィリピンのファシリティエンジニア月給約₱25,000〜32,000（JobStreet・Indeed 2026）。各レバーの<b>?</b>で平易な出典、施設ごとに調整。"],
+  tip_i_thr:["The kW level where demand penalties / a higher tariff kick in (≈500 kW for RA 11285 Designated Establishments). A reference hotel deployment tracked 499 kW.","需要ペナルティ/上位料金が発生するkW水準（RA11285指定施設で約500kW）。参考ホテル案件では499kWを追跡。"],
+  i_pts:["No. of energy meters","電力メーター数"], i_ppc:["Cost per meter (₱)","メーター単価（₱）"], i_setup:["Gateways + dashboard setup (₱)","ゲートウェイ + ダッシュボード初期費用（₱）"],
+  i_opex:["Cloud subscription — per year (₱)","クラウド利用料 — 年額（₱）"],
+  i_inc:["Cost of one water-damage incident (₱)","1回の水害損害額（₱）"], i_wcons:["Annual likelihood avoided — Conservative (%)","年間回避率 — 保守的（%）"], i_wideal:["Annual likelihood avoided — Ideal (%)","年間回避率 — 理想的（%）"],
+  i_wpts:["No. of leak-detection zones","漏水検知ゾーン数"], i_wppc:["Cost per zone (₱)","ゾーン単価（₱）"], i_wsetup:["Gateway + setup (₱)","ゲートウェイ + 初期費用（₱）"], i_wopex:["Subscription — monthly (₱)","利用料 — 月額（₱）"],
+  r_kwh:["Estimated consumption / month","推定月間消費量"], r_capex:["Total investment — one-time (CapEx)","初期投資総額（設備投資）"],
+  r_cloudyr:["Cloud subscription — per year (recurring)","クラウド利用料 — 年額（継続）"], r_cloudtot:["Cloud cost over ","クラウド費用 "], r_yrs2:[" yrs","年分"],
+  r_msave:["Monthly net savings","月間純削減額"], r_payback:["Simple payback","投資回収期間"], r_netben:["-yr net benefit","年間純利益"], r_roi:["Return on investment","投資収益率（ROI）"],
+  r_subyr:["Subscription — per year (recurring)","利用料 — 年額（継続）"], r_subtot:["Subscription over ","利用料 "],
+  demand_h:["Peak demand & charges — what engineering teams track","ピーク需要・需要料金 — 技術チームが重視する点"],
+  i_pkw:["Peak demand (kW)","ピーク需要（kW）"], i_dch:["Demand charge (₱/kW-mo)","需要料金（₱/kW・月）"],
+  i_prc:["Peak reduction — Conservative (%)","ピーク削減 — 保守的（%）"], i_pri:["Peak reduction — Ideal (%)","ピーク削減 — 理想的（%）"],
+  r_dnow:["Demand charge / month (now)","需要料金/月（現状）"], r_dsav:["Demand-charge savings / month","需要料金の削減/月"],
+  demand_note:["What engineering teams scrutinize most — and it now flows into the totals above. Real-time <b>V·I·PF·Hz·kW·kWh</b> enables <b>peak shaving</b> + power-factor correction, keeping the facility under the <b>demand-penalty threshold</b> (≈500 kW for RA 11285) and avoiding the jump to a higher tariff. The gauge below shows how far today's peak sits from the penalty line. Enter the demand charge + threshold from the client's actual Meralco bill.","技術チームが最も重視する点で、上記の総額にも反映されます。リアルタイムの<b>V·I·PF·Hz·kW·kWh</b>により<b>ピークカット</b>と力率改善が可能となり、施設を<b>需要ペナルティ閾値</b>（RA11285で約500kW）以下に保ち、上位料金への移行を回避します。下のゲージは現状ピークがペナルティ線からどれだけ離れているかを示します。需要料金と閾値は顧客の実際のMeralco請求書からご入力ください。"],
+  scen_show:["Show","表示"], scen_both:["Both","両方"], lg_click:["click to filter:","クリックで絞り込み："],
+  tip_i_pkw:["Highest kW the facility draws (peak demand). Demand charges are billed on this, not on kWh.","施設の最大kW（ピーク需要）。需要料金はkWhではなくこれに課金されます。"],
+  tip_i_dch:["Meralco's demand charge per kW per month — take it from the client's actual bill (demand line).","Meralcoの1kWあたり月額需要料金 — 顧客の実際の請求書（需要項目）からご入力ください。"],
+  tip_i_prc:["Cautious peak-shaving achievable via load management / scheduling.","負荷管理・スケジューリングで達成可能な控えめなピークカット。"],
+  tip_i_pri:["Best-case peak reduction with active demand management.","能動的な需要管理による最良のピーク削減。"],
+  tip_r_dnow:["Current monthly demand charge = peak kW × demand rate.","現状の月額需要料金 = ピークkW × 需要単価。"],
+  tip_r_dsav:["Monthly saving from reducing peak demand = demand charge × reduction %.","ピーク需要削減による月間削減額 = 需要料金 × 削減%。"],
+  r_riskav:["Annual risk exposure avoided","年間回避リスク額"], r_anet:["Annual net benefit","年間純利益"],
+  viz_savings:["Annual savings","年間削減額"], viz_benefit:["Annual net benefit","年間純利益"], viz_cum:["Cumulative net benefit — payback crossover","累積純利益 — 回収交差点"],
+  why_h:["Why act now","今、行動すべき理由"],
+  mode_simple:["Simple view","簡易表示"], mode_detailed:["Detailed view","詳細表示"],
+  act_send:["Send estimate to client","試算を顧客に送信"], act_cal:["Schedule the follow-up","フォローアップを予定"],
+  em_to:["Client email","顧客のメール"], em_cc:["CC (optional)","CC（任意）"],
+  em_send:["Send now","今すぐ送信"], em_sending:["Sending…","送信中…"],
+  em_sent:["Sent to","送信しました："], em_fail:["Couldn't send — check the tool window.","送信できません — ツール画面を確認してください。"],
+  em_ready:["Ready to send from your email.","あなたのメールから送信できます。"],
+  em_notset:["Email not set up — run Setup (run once) first.","メール未設定 — 先にセットアップを実行してください。"],
+  em_needtool:["Email sending exists in the internal sales-tool build only. (This public version is for viewing.)","送信は社内ツール版のみ対応です。（この共有版は閲覧専用です。）"],
+  em_bademail:["Please enter a valid client email.","有効な顧客メールを入力してください。"],
+  cal_title_l:["Title","件名"], cal_date_l:["Date","日付"], cal_time_l:["Time","時刻"],
+  cal_make:["📅 Download meeting invite (.ics)","📅 会議招待を保存（.ics）"],
+  cal_hint:["Opens in any calendar (Thunderbird / Outlook / Apple). Attach it to the email so the client gets the invite too.","どのカレンダーでも開けます（Thunderbird / Outlook / Apple）。メールに添付すれば顧客にも招待が届きます。"],
+  cal_done:["Invite downloaded.","招待を保存しました。"], cal_nodate:["Pick a date first.","先に日付を選んでください。"],
+  cal_invited:["Google Calendar opened — client added as guest. Save it to send the invite.","Googleカレンダーを開きました — 顧客をゲストに追加。保存すると招待が送られます。"],
+  cal_gopened:["Google Calendar opened.","Googleカレンダーを開きました。"],
+  em_open:["Open email (ready to send)","メールを開く（送信準備済み）"],
+  em_setup_link:["⚙ Sending setup (one-time)","⚙ 送信設定（初回のみ）"],
+  em_method:["Send using","送信方法"],
+  em_desktop:["Desktop mail app (Thunderbird / Outlook)","デスクトップのメール (Thunderbird / Outlook)"],
+  em_roundcube:["Roundcube webmail","Roundcube ウェブメール"],
+  em_rcurl:["Roundcube URL","Roundcube の URL"],
+  em_repname:["Your name (for the signature)","お名前（署名用）"],
+  em_savesetup:["Save setup","設定を保存"],
+  em_saved2:["Saved ✓","保存しました ✓"],
+  em_norc:["Enter your Roundcube URL in Sending setup first.","先に送信設定で Roundcube の URL を入力してください。"],
+  em_opened:["Opened in your mail — review and Send.","メールを開きました — 確認して送信してください。"],
+  em_copy:["📋 Copy email text (paste anywhere)","📋 本文をコピー（どこにでも貼付）"],
+  em_copied:["Copied ✓ — paste into a new email (To/Subject/body are all in it).","コピーしました ✓ — 新規メールに貼り付け（宛先/件名/本文を含む）。"],
+  em_copyfail:["Couldn't copy — select the text manually.","コピーできません — テキストを手動で選択してください。"],
+  em_hint:["Desktop mail (Thunderbird/Outlook): use “Open email”. Webmail (Roundcube): use “Copy email” then paste into a new message.","デスクトップ（Thunderbird/Outlook）：「メールを開く」。ウェブメール（Roundcube）：「本文をコピー」して新規メールに貼り付け。"],
+  tip_i_bill:["Current monthly Meralco bill — the baseline the savings % applies to.","現在の月間Meralco請求額 — 削減率の基準です。"],
+  tip_i_rate:["Price per kWh; used to estimate your monthly consumption (bill ÷ rate).","kWh単価。月間消費量の推定に使用（請求額÷単価）。"],
+  tip_i_esc:["Assumed yearly rise in electricity price, applied across the horizon.","電気料金の年間上昇率の前提。期間全体に適用。"],
+  tip_i_cons:["The cautious savings estimate (low %) — the figure we commit to.","控えめな削減率（低%）— お約束する数値。"],
+  tip_i_ideal:["Best-case savings when fully optimized (peak demand, power factor, load shifting).","最適化時の最良削減率（ピーク需要・力率・負荷移動）。"],
+  tip_i_yrs:["Number of years the calculation covers.","試算が対象とする年数。"],
+  tip_i_pts:["Number of smart meters — one per panel/load monitored.","スマートメーターの数 — 監視する分電盤/負荷ごとに1台。"],
+  tip_i_ppc:["Per metering point: meter + CT + installation (buffer included).","計測ポイントあたり：メーター + CT + 設置（バッファ込み）。"],
+  tip_i_setup:["One-time: LoRaWAN gateway(s) + cloud dashboard setup.","初期費用：LoRaWANゲートウェイ + クラウドダッシュボード構築。"],
+  tip_i_opex:["Annual cloud subscription (≈₱8,000/yr per a reference deployment quote, renews yearly). Software license is one-time (in CapEx); 1st-year maintenance + warranty are free.","年額クラウド利用料（参考見積で約₱8,000/年、毎年更新）。ソフトライセンスは一度きり（設備投資に含む）。初年度の保守と保証は無料。"],
+  tip_r_kwh:["Estimated kWh/month = bill ÷ rate. ≥~500,000 kWh/yr = a Designated Establishment under RA 11285.","推定kWh/月 = 請求額÷単価。年50万kWh以上はRA11285の指定施設。"],
+  tip_r_capex:["Total one-time cost to install (meters + gateway + setup).","設置に要する一度きりの総費用（メーター + ゲートウェイ + 構築）。"],
+  tip_r_cloudyr:["Annual cloud subscription (renews yearly). Already deducted from net savings. Software license is one-time, in CapEx — not here.","年額クラウド利用料（毎年更新）。純削減額から控除済み。ソフトライセンスは一度きりで設備投資に含み、ここには含みません。"],
+  tip_r_cloudtot:["Total recurring cloud cost across the whole horizon.","期間全体の継続クラウド費用の合計。"],
+  tip_r_msave:["Monthly gross savings minus the cloud subscription.","月間総削減額からクラウド利用料を差し引いた額。"],
+  tip_r_payback:["Months to recover the investment. Shorter is better. (Conservative is longer here — that is correct, not reversed.)","投資回収までの月数。短いほど良い。（保守的が長いのは正常で、逆ではありません。）"],
+  tip_r_netben:["Total savings over the horizon, net of investment and recurring cost, with escalation.","期間全体の総削減額から投資・継続費用を差し引いた純額（上昇率込み）。"],
+  tip_r_roi:["Return ÷ investment, as %. Higher is better.","利益÷投資の割合（%）。高いほど良い。"],
+  tip_i_inc:["Cost if an undetected leak hits: damaged equipment + data/downtime + restoration (typically ₱150–₱400+ per sq.ft.).","未検知の漏水時の損害：機器破損 + データ/停止 + 修復（通常1平方フィートあたり₱150〜₱400以上）。"],
+  tip_i_wcons:["How often per year an incident is avoided. Water damage makes up 10-25% of facility maintenance costs (IFMA) — 20% is a cautious baseline.","年間でインシデントを回避できる頻度。水漏れは施設保守費の10〜25%を占めます（IFMA）— 20%は控えめなベースラインです。"],
+  tip_i_wideal:["Best-case avoided frequency with good coverage and response. 60% models higher-risk, aging infrastructure.","良好なカバレッジと迅速な対応時の最良回避頻度。60%は高リスク・老朽化インフラをモデル化しています。"],
+  tip_i_wpts:["Critical areas monitored — server/UPS/HUB rooms, under-equipment.","監視する重要エリア — サーバー/UPS/HUB室、機器下部。"],
+  tip_i_wppc:["Per zone: conductivity cable / detector + installation.","ゾーンあたり：導電ケーブル/検知器 + 設置。"],
+  tip_i_wsetup:["One-time gateway + dashboard — on-prem or cloud.","初期ゲートウェイ + ダッシュボード — オンプレまたはクラウド。"],
+  tip_i_wopex:["Monthly fee if cloud. Set 0 if purely on-premise.","クラウド時の月額。完全オンプレなら0。"],
+  tip_r_riskav:["Avoided damage per year = incident cost × likelihood avoided %.","年間回避被害額 = 損害額 × 回避率%。"],
+  tip_r_anet:["Avoided damage less the annual subscription.","回避被害額から年間利用料を差し引いた額。"],
+  tip_r_subyr:["Recurring subscription per year = monthly × 12.","年間の継続利用料 = 月額×12。"],
+  tip_r_subtot:["Total recurring subscription across the horizon.","期間全体の継続利用料の合計。"],
+};
+const WHY={
+  energy:{
+    en:["<b>Still on manual meter reading?</b> Walking site-per-site by hand means blind spots, labour cost, and errors. Smart monitoring gives live data, zero truck-rolls, instant alerts.",
+        "<b>RA 11285:</b> Designated Establishments (≈500,000+ kWh/yr) must keep monthly records, audit every 3 years, and report to DOE — fines up to ₱1,000,000; may qualify for 10-year BOI/EO 226 incentives.",
+        "<b>Rising cost:</b> Meralco ~₱13.47→₱14.48/kWh (Nov 2025–Jun 2026) — every % saved compounds.",
+        "<b>Peak-demand penalties:</b> crossing the ~500 kW threshold (or power factor &lt; 85%) adds surcharges — real-time kW keeps you under them.",
+        "<span class='warn'>LGU green-building real-property-tax credit (e.g. QC Green Building Code 2025) — verify the exact % with the LGU before relying on it.</span>"],
+    ja:["<b>まだ手動検針ですか？</b> 各現場を手作業で回ると死角・人件費・誤差が生じます。スマート監視はライブデータ・出張ゼロ・即時アラートを実現。",
+        "<b>RA 11285：</b> 指定施設（年約50万kWh以上）は月次記録・3年毎の監査・DOEへの報告が義務 — 罰金最大₱1,000,000、10年間のBOI/EO226優遇の対象となる場合あり。",
+        "<b>コスト上昇：</b> Meralco 約₱13.47→₱14.48/kWh（2025年11月〜2026年6月）— 削減%は複利で効きます。",
+        "<b>ピーク需要ペナルティ：</b> 約500kW閾値超過（または力率&lt;85%）は追加料金 — リアルタイムkWで閾値以下を維持。",
+        "<span class='warn'>自治体のグリーンビル固定資産税控除（例：QCグリーンビル条例2025）— 依拠する前に正確な%を自治体にご確認ください。</span>"]},
+  water:{
+    en:["<b>One leak can cost more than the whole system.</b> An undetected leak in a server / UPS / HUB room damages equipment + data and forces downtime — the detection cable pays for itself by preventing a single incident.",
+        "<b>Wet-risk critical areas:</b> under-equipment, sink cabinets, AC condensate trays — exactly where damage stays silent until it's catastrophic.",
+        "<b>Early warning, not metering:</b> The conductivity cable raises an instant alert at first contact, before water reaches the hardware.",
+        "<span class='warn'>Business continuity: a documented leak-detection layer can support continuity planning and lower incident exposure — confirm specifics with your insurer.</span>"],
+    ja:["<b>漏水1件がシステム全体より高額になり得ます。</b> サーバー/UPS/HUB室の未検知漏水は機器・データを損傷し停止を招きます — 検知ケーブルは1件防ぐだけで元が取れます。",
+        "<b>水濡れリスク重要エリア：</b> 機器下部・シンク下・空調ドレンパン — 被害が顕在化するまで静かに進行する箇所。",
+        "<b>計量ではなく早期警報：</b> 導電ケーブルが接触の瞬間に即時アラート、水が機器に達する前に。",
+        "<span class='warn'>事業継続：文書化された漏水検知層は継続計画を支援しリスク露出を低減し得ます — 詳細は保険会社にご確認ください。</span>"]}
+};
+const FOOT={
+  en:"<b>Disclosure:</b> a generalized, indicative ROI estimator — NOT a formal quotation. Default prices include a planning buffer; final pricing requires a site audit and a formal proposal. All inputs are editable. Incentive figures (LGU/BOI/DOE) are indicative and must be independently verified. Live reference deployments available on request. Prepared by Jeromy Capsa — independent portfolio demonstration (no affiliation shown by design).",
+  ja:"<b>免責：</b> 一般化された参考用ROI試算であり、正式な見積りではありません。初期価格には計画バッファを含みます。最終価格は現地調査と正式提案を要します。全入力は編集可能。優遇措置（自治体/BOI/DOE）は参考値であり、独立した検証が必要です。稼働中の導入実績はご請求に応じ提示。作成：Jeromy Capsa — ポートフォリオ・デモ版。"
+};
+let lang='en'; /* portfolio build: English-only */
+let mode=localStorage.getItem('roi_mode')||'simple';
+let li=()=>lang==='ja'?1:0;
+let activeTab='energy';
+function renderWhy(){ const w=WHY[activeTab]||WHY.energy; document.getElementById('why_list').innerHTML=(w[lang]||w.en).map(x=>'<li>'+x+'</li>').join(''); }
+function themeLabel(){ const c=document.documentElement.getAttribute('data-theme'); const other=c==='dark'?'light':'dark';
+  const moon='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const sun='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>';
+  document.querySelector('#themeBtn .ticon').innerHTML=other==='dark'?moon:sun;
+  document.querySelector('#themeBtn span:last-child').textContent=T[other][li()]; }
+function applyLang(){
+  document.documentElement.lang=lang; document.body.setAttribute('data-lang',lang);
+  document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.dataset.t; if(T[k]) el.innerHTML=T[k][li()]; });
+  document.querySelectorAll('.help[data-tk]').forEach(el=>{ const k='tip_'+el.dataset.tk; if(T[k]) el.dataset.tip=T[k][li()]; });
+  renderWhy();
+  document.getElementById('footer').innerHTML=FOOT[lang];
+  document.getElementById('langBtn').textContent=lang==='ja'?'English':'日本語';
+  themeLabel(); applyMode(); calcE(); calcW(); runIntro();
+}
+function toggleLang(){ lang=lang==='ja'?'en':'ja'; localStorage.setItem('roi_lang',lang); applyLang(); }
+function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme'); const nx=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',nx); localStorage.setItem('roi_theme',nx); themeLabel(); calcE(); calcW(); }
+function curUI(){ document.getElementById('fxwrap').style.display=ccy==='jpy'?'inline-flex':'none'; document.getElementById('curBtn').textContent=ccy==='jpy'?'₱ PHP':'¥ JPY'; }
+function toggleCur(){ ccy=ccy==='jpy'?'php':'jpy'; localStorage.setItem('roi_cur',ccy); curUI(); calcE(); calcW(); runIntro(); }
+let scen='both';
+function applyScen(){
+  document.querySelectorAll('.scen button').forEach(b=>b.classList.toggle('on',b.dataset.s===scen));
+  document.querySelectorAll('.legend b[data-series]').forEach(b=>b.classList.toggle('off', scen!=='both' && scen!==b.dataset.series));
+  calcE(); calcW();
+}
+function setScen(s){ scen=s; applyScen(); }
+function toggleSeries(series){ scen=(scen===series)?'both':series; applyScen(); }
+
+/* ---------------- calc ---------------- */
+let ccy=localStorage.getItem('roi_cur')||'php';                 // 'php' | 'jpy'
+const sym=()=>ccy==='jpy'?'¥':'₱';
+const fx=()=>ccy==='jpy'?(+(document.getElementById('fxrate')||{}).value||2.48):1;   // 1 PHP -> X JPY (editable; default 2.48 = 5-yr avg 2021-2025, ECB rates via frankfurter.app)
+const peso=n=>{ n=Math.round(n*fx()); return sym()+n.toLocaleString('en-PH'); };
+const mo=n=>isFinite(n)&&n>0?(n<1?(lang==='ja'?'1ヶ月未満':'<1 mo'):Math.round(n)+(lang==='ja'?'ヶ月':' mo')):(lang==='ja'?'対象外':'n/a');
+function set(id,txt){ const el=document.getElementById(id); if(el.textContent!==txt){ el.textContent=txt; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+function cumulative(a,y,e,c){ const o=[]; let t=-c,an=a; for(let i=1;i<=y;i++){ t+=an; o.push(t); an*=(1+e/100);} return o; }
+function bars(id,rows,signed){
+  const max=Math.max(1,...rows.map(r=>Math.abs(r.value))), scale=signed?50:100;
+  document.getElementById(id).innerHTML=rows.map(r=>{
+    const w=Math.min(scale,Math.abs(r.value)/max*scale), neg=signed&&r.value<0;
+    const fill=`<div class="cfill" style="width:0;background:${neg?'#d97777':r.color};margin-left:${signed?'50%':'0'};${neg?'transform:translateX(-100%);':''}" data-w="${w}"></div>`;
+    const z=signed?'<div class="zero" style="left:50%"></div>':'';
+    return `<div class="crow" title="${r.label}: ${peso(r.value)}"><div class="clab">${r.label}</div><div class="ctrack">${z}${fill}</div><div class="cval" style="color:${neg?'#c0392b':r.color}">${peso(r.value)}</div></div>`;
+  }).join('');
+  requestAnimationFrame(()=>document.querySelectorAll(`#${id} .cfill`).forEach(f=>f.style.width=f.dataset.w+'%'));
+}
+function range(a,b){ return peso(a)+' – '+peso(b); }
+const pesoC=n=>{ n=Math.round(n*fx()); const a=Math.abs(n), s=sym(); if(a>=1e6) return s+(n/1e6).toFixed(2)+'M'; if(a>=1e3) return s+(n/1e3).toFixed(a>=1e5?0:1)+'k'; return s+n.toLocaleString('en-PH'); };
+function heroSet(id,lo,hi){ const el=document.getElementById(id); if(!el)return; el.dataset.lo=lo; el.dataset.hi=hi; el.textContent=(Math.round(lo)===Math.round(hi)?pesoC(hi):pesoC(lo)+' – '+pesoC(hi)); }
+function runIntro(){ document.querySelectorAll('.panel.active .val[data-lo]').forEach(el=>{ const lo=+el.dataset.lo||0,hi=+el.dataset.hi||0,single=Math.round(lo)===Math.round(hi),t0=performance.now();
+  (function s(t){ let p=Math.min(1,(t-t0)/780); p=1-Math.pow(1-p,3); el.textContent=single?pesoC(hi*p):pesoC(lo*p)+' – '+pesoC(hi*p); if(p<1)requestAnimationFrame(s); })(performance.now()); }); }
+function gaugeDemand(pkw,thr,prc,pri){
+  const g=document.getElementById('e_gauge'); if(!g) return;
+  const max=Math.max(thr,pkw)*1.25||1, pct=v=>Math.min(100,v/max*100), over=pkw>=thr;
+  const cs=getComputedStyle(document.body), warn=cs.getPropertyValue('--warn').trim(), trust=cs.getPropertyValue('--trust').trim();
+  const redI=pkw*(1-pri/100), redC=pkw*(1-prc/100);
+  g.innerHTML=`
+    <div class="gtrack">
+      <div class="gfill" style="width:0;background:${over?warn:trust}" data-w="${pct(pkw)}"></div>
+      <div class="gpt" style="left:${pct(redI)}%"><span class="gln gln-after"></span><span class="gtip">${T.g_after[li()]}: ${Math.round(redI)}–${Math.round(redC)} kW</span></div>
+      <div class="gpt" style="left:${pct(thr)}%"><span class="gln gln-thr"></span><span class="gtip">${T.g_thr[li()]}: ${thr} kW${over?' ⚠':''}</span></div>
+      <div class="gpt gpt-now" style="left:${pct(pkw)}%"><span class="gln gln-now"></span><span class="gtip">${T.g_now[li()]}: ${Math.round(pkw)} kW</span></div>
+    </div>
+    <div class="glabels">
+      <span><i style="background:${trust}"></i>${T.g_now[li()]}: <b>${Math.round(pkw)} kW</b></span>
+      <span><i style="background:${cgain()}"></i>${T.g_after[li()]}: <b>${Math.round(redI)}–${Math.round(redC)} kW</b></span>
+      <span><i class="thr"></i>${T.g_thr[li()]}: <b>${thr} kW</b> ${over?'<b style="color:var(--warn)">⚠</b>':''}</span>
+    </div>`;
+  requestAnimationFrame(()=>{ const f=g.querySelector('.gfill'); if(f) f.style.width=f.dataset.w+'%'; });
+}
+function calcE(){
+  const bill=+e_bill.value||0,rate=+e_rate.value||1,esc=+e_esc.value||0,yrs=Math.max(1,+e_yrs.value||5),
+    capex=(+e_pts.value||0)*(+e_ppc.value||0)+(+e_setup.value||0),opex=(+e_opex.value||0)/12;  // e_opex = ANNUAL cloud sub (real quote: ₱8k/yr, renews yearly); convert to monthly
+  // DECOMPOSE the bill (no double-count): energy% on the kWh portion, peak% on the demand portion.
+  const pkw=+e_pkw.value||0, dch=+e_dch.value||0, prc=+e_prc.value||0, pri=+e_pri.value||0, thr=+e_thr.value||500;
+  const lv=id=>+(document.getElementById(id)||{value:0}).value||0;
+  const eCons=lv('e_l2c')+lv('e_l3c')+lv('e_l4c')+lv('e_l5c');   // energy savings % = SUM of the kWh levers (manual reading is LABOR, separate)
+  const eIdeal=lv('e_l2i')+lv('e_l3i')+lv('e_l4i')+lv('e_l5i');
+  const labor=lv('e_lbn')*lv('e_lbh')*lv('e_lbd')*lv('e_lbr');   // manual-reading labor freed (₱/mo, basis = staff×hrs×days×rate)
+  const demandCharge=pkw*dch;                              // monthly demand (kW) charge — part of the bill
+  const energyPortion=Math.max(0,bill-demandCharge);       // the kWh (energy) part
+  const escv=energyPortion*eCons/100, esiv=energyPortion*eIdeal/100;  // energy savings (built bottom-up from levers)
+  const dsc=demandCharge*prc/100, dsi=demandCharge*pri/100; // demand savings (peak shaving)
+  const nc=escv+dsc+labor-opex, ni=esiv+dsi+labor-opex;    // total monthly net = energy% + demand% + labor − cloud
+  set('e_kwh',Math.round(bill/rate).toLocaleString('en-PH')+' kWh'); set('e_cap',peso(capex));
+  set('e_cloudyr',peso(opex*12)); set('e_cloudyl',yrs); set('e_cloudtot',peso(opex*12*yrs));
+  set('e_mc',peso(nc)); set('e_mi',peso(ni));
+  set('e_dnow',peso(demandCharge)); set('e_dsc',peso(dsc)); set('e_dsi',peso(dsi));
+  // per-lever ₱/mo shown as an explicit Conservative–Ideal RANGE (color-coded), so it's never ambiguous
+  const ep=energyPortion;
+  const rng=(cell,c,i)=>{ const el=document.getElementById(cell); if(el) el.innerHTML='<span class="cons">'+pesoC(c)+'</span> – <span class="ideal">'+pesoC(i)+'</span>'; };
+  rng('e_l2p',ep*lv('e_l2c')/100,ep*lv('e_l2i')/100); rng('e_l3p',ep*lv('e_l3c')/100,ep*lv('e_l3i')/100); rng('e_l4p',ep*lv('e_l4c')/100,ep*lv('e_l4i')/100); rng('e_l5p',ep*lv('e_l5c')/100,ep*lv('e_l5i')/100);
+  set('e_labp',peso(labor));
+  set('e_esumc',eCons+'%'); set('e_esumi',eIdeal+'%'); rng('e_esump',escv,esiv); rng('e_dsip',dsc,dsi);
+  const pc=nc>0?capex/nc:Infinity, pi=ni>0?capex/ni:Infinity;
+  set('e_pc',mo(pc)); set('e_pi',mo(pi));
+  const cc=cumulative(nc*12,yrs,esc,capex), ci=cumulative(ni*12,yrs,esc,capex);
+  set('e_yl',yrs); set('e_nc',peso(cc[yrs-1])); set('e_ni',peso(ci[yrs-1]));
+  const rc=capex>0?Math.round(cc[yrs-1]/capex*100):0, ri=capex>0?Math.round(ci[yrs-1]/capex*100):0;
+  set('e_rc',rc+'%'); set('e_ri',ri+'%');
+  heroSet('e_h_inv',capex,capex); set('e_h_pay',mo(pi)+' – '+mo(pc)); set('e_h_yl',yrs);
+  heroSet('e_h_ben',cc[yrs-1],ci[yrs-1]); set('e_h_roi',rc+'–'+ri+'%');
+  document.getElementById('e_vstmt').innerHTML = lang==='ja'
+    ? `<span class="inv">${peso(capex)}</span>の初期投資（+クラウド年額${peso(opex*12)}）に対し、月々<b>${peso(nc)}〜${peso(ni)}</b>を削減（最も起こりやすい平均 ≈ <b>${peso((nc+ni)/2)}</b>）。約<b>${mo(pi)}〜${mo(pc)}</b>で回収し、<b>${yrs}年</b>で<b>${range(cc[yrs-1],ci[yrs-1])}</b>の純利益（ROI <b>${rc}〜${ri}%</b>）。`
+    : `A <span class="inv">${peso(capex)}</span> investment (plus ${peso(opex*12)}/yr cloud) returns <b>${peso(nc)}–${peso(ni)} a month</b> — most likely ≈ <b>${peso((nc+ni)/2)}</b> (the average) — recovers in <b>${mo(pi)}–${mo(pc)}</b>, and delivers a <b>${range(cc[yrs-1],ci[yrs-1])}</b> net benefit over <b>${yrs} years</b> — a <b>${rc}–${ri}%</b> ROI.`;
+  gaugeDemand(pkw,thr,prc,pri);
+  const c1=[]; if(scen!=='ideal')c1.push({label:T.conservative[li()],value:nc*12,color:cgsoft()}); if(scen!=='cons')c1.push({label:T.ideal[li()],value:ni*12,color:cgain()}); bars('e_chart1',c1,false);
+  const cr=[]; for(let y=1;y<=yrs;y++){ if(scen!=='ideal')cr.push({label:'Yr'+y+' ('+T.conservative[li()]+')',value:cc[y-1],color:cgsoft()}); if(scen!=='cons')cr.push({label:'Yr'+y+' ('+T.ideal[li()]+')',value:ci[y-1],color:cgain()}); }
+  bars('e_chart2',cr,true);
+}
+function calcW(){
+  const inc=+w_inc.value||0,yrs=Math.max(1,+w_yrs.value||5),
+    capex=(+w_pts.value||0)*(+w_ppc.value||0)+(+w_setup.value||0),opexA=(+w_opex.value||0)*12;
+  const gc=inc*(+w_cons.value||0)/100, gi=inc*(+w_ideal.value||0)/100, nc=gc-opexA, ni=gi-opexA;
+  set('w_cap',peso(capex)); set('w_subyr',peso(opexA)); set('w_subyl',yrs); set('w_subtot',peso(opexA*yrs));
+  set('w_gc',peso(gc)); set('w_gi',peso(gi)); set('w_ac',peso(nc)); set('w_ai',peso(ni));
+  const pc=nc>0?capex/nc*12:Infinity, pi=ni>0?capex/ni*12:Infinity;
+  set('w_pc',mo(pc)); set('w_pi',mo(pi));
+  const cc=cumulative(nc,yrs,0,capex), ci=cumulative(ni,yrs,0,capex);
+  set('w_yl',yrs); set('w_nc',peso(cc[yrs-1])); set('w_ni',peso(ci[yrs-1]));
+  const rc=capex>0?Math.round(cc[yrs-1]/capex*100):0, ri=capex>0?Math.round(ci[yrs-1]/capex*100):0;
+  set('w_rc',rc+'%'); set('w_ri',ri+'%');
+  heroSet('w_h_inv',capex,capex); set('w_h_pay',mo(pi)+' – '+mo(pc)); set('w_h_yl',yrs);
+  heroSet('w_h_ben',cc[yrs-1],ci[yrs-1]); set('w_h_roi',rc+'–'+ri+'%');
+  const zones=+w_pts.value||0;
+  document.getElementById('w_vstmt').innerHTML = lang==='ja'
+    ? `<span class="inv">${peso(capex)}</span>の初期投資で<b>${zones}つの重要エリア</b>を保護。年間<b>${peso(nc)}〜${peso(ni)}</b>の被害を回避し、約<b>${mo(pi)}〜${mo(pc)}</b>で回収。サーバー室の漏水1件は通常、システム全体より高額です。`
+    : `A <span class="inv">${peso(capex)}</span> investment protects <b>${zones} critical area${zones===1?'':'s'}</b>, avoiding <b>${peso(nc)}–${peso(ni)}</b> in damage a year and paying back in <b>${mo(pi)}–${mo(pc)}</b>. One flood in a server room usually costs more than the whole system.`;
+  const c1=[]; if(scen!=='ideal')c1.push({label:T.conservative[li()],value:nc,color:cgsoft()}); if(scen!=='cons')c1.push({label:T.ideal[li()],value:ni,color:cgain()}); bars('w_chart1',c1,false);
+  const cr=[]; for(let y=1;y<=yrs;y++){ if(scen!=='ideal')cr.push({label:'Yr'+y+' ('+T.conservative[li()]+')',value:cc[y-1],color:cgsoft()}); if(scen!=='cons')cr.push({label:'Yr'+y+' ('+T.ideal[li()]+')',value:ci[y-1],color:cgain()}); }
+  bars('w_chart2',cr,true);
+}
+const cgain=()=>getComputedStyle(document.body).getPropertyValue('--gain').trim()||'#0e9e6e';
+const cgsoft=()=>getComputedStyle(document.body).getPropertyValue('--gain-soft').trim()||'#6cae94';
+function fixc(o){ o.color=o.color==='var_gain'?cgain():cgsoft(); return o; }
+function showTab(id,el){ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); el.classList.add('active'); activeTab=id; renderWhy(); id==='energy'?calcE():calcW(); runIntro(); }
+
+/* init */
+(function(){ const th=localStorage.getItem('roi_theme')||'dark'; document.documentElement.setAttribute('data-theme',th); document.querySelectorAll('.help').forEach(h=>h.tabIndex=0); curUI(); applyLang(); })();
+
+/* ============================================================
+   v2 — Simple mode · Email send · Calendar invite
+   (no AI; the email is a fixed bilingual template filled with
+    the numbers already computed on-screen)
+   ============================================================ */
+function applyMode(){
+  document.body.classList.toggle('simple', mode==='simple');
+  const b=document.getElementById('modeBtn');
+  if(b) b.textContent = (mode==='simple'?T.mode_detailed:T.mode_simple)[li()];
+}
+function toggleMode(){ mode = (mode==='simple')?'detailed':'simple'; localStorage.setItem('roi_mode',mode); applyMode(); }
+
+function amsg(id,cls,text){ const e=document.getElementById(id); if(!e) return; e.className='amsg '+cls; e.textContent=text; }
+function gtext(id){ const e=document.getElementById(id); return e?e.textContent.trim():''; }
+function clientName(){ const e=document.getElementById('client'); return e?(e.value||'').trim():''; }
+function repName(){
+  if(window.ROI_REP && window.ROI_REP.name) return window.ROI_REP.name;
+  const p=document.querySelector('.prepname'); return p?p.textContent.trim():'Jeromy Capsa — Portfolio Demo';
+}
+function applyRep(){
+  const r=window.ROI_REP||{};
+  if(r.name){ const pn=document.querySelector('.prepname'); if(pn) pn.textContent=r.name; }
+}
+
+/* ---- engine detection: are we inside the local Sales Tool? ---- */
+function engineDetect(){
+  const card=document.getElementById('emailCard');
+  const ready=document.getElementById('emailReady');
+  const offline=document.getElementById('emailOffline');
+  if(!card||!ready||!offline) return;
+  const goOffline=()=>{ ready.style.display='none'; offline.style.display='block'; card.classList.add('disabled'); };
+  const goOnline =()=>{ ready.style.display='block'; offline.style.display='none'; card.classList.remove('disabled'); };
+  if(!window.ROI_MAILER){ goOffline(); return; }   // public / shared version
+  applyRep();
+  fetch(window.ROI_MAILER+'/health').then(r=>r.json()).then(j=>{
+    if(j && j.ok && j.configured){ goOnline(); amsg('em_msg','muted',T.em_ready[li()]); }
+    else { goOnline(); const btn=document.getElementById('em_btn'); if(btn) btn.disabled=true; amsg('em_msg','err',T.em_notset[li()]); }
+  }).catch(goOffline);
+}
+
+/* ---- build the templated email from the ACTIVE tab's numbers ---- */
+function activeMetrics(){
+  const p = (activeTab==='water')?'w':'e';
+  return {
+    title: (activeTab==='water'?T.tab_water:T.tab_energy)[li()],
+    invest: gtext(p+'_h_inv'), payback: gtext(p+'_h_pay'),
+    benefit: gtext(p+'_h_ben'), roi: gtext(p+'_h_roi'), yrs: gtext(p+'_h_yl'),
+    vstmt: (document.getElementById(p+'_vstmt')||{innerHTML:''}).innerHTML
+  };
+}
+function buildEmail(){
+  const m=activeMetrics(), cn=clientName(), ja=(lang==='ja'), sig=repName();
+  const cnE=cn.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const subject = ja ? ('ROI試算'+(cn?'：'+cn:'')+'（'+m.title+'）')
+                     : ('ROI estimate'+(cn?' — '+cn:'')+' ('+m.title+')');
+  const greet = ja ? ((cnE||'ご担当者')+'様') : ('Hi'+(cnE?' '+cnE:'')+',');
+  const lead  = ja ? ('本日はお時間をいただきありがとうございました。'+m.title+'のROI試算の概要をお送りします。')
+                   : ('Thank you for your time today. Here is a summary of the '+m.title+' ROI estimate.');
+  const L = ja ? {inv:'初期投資',pay:'投資回収',ben:m.yrs+'年の純利益',roi:'ROI'}
+               : {inv:'Investment',pay:'Payback',ben:m.yrs+'-yr net benefit',roi:'ROI'};
+  const closing = ja ? '次のステップとして、現地調査のご相談をさせていただければ幸いです。'
+                     : "As a next step, I'd be glad to arrange a quick site visit.";
+  const disc = ja ? '※ 参考用の試算であり正式な見積りではありません。最終価格は現地調査後にご提示します。'
+                  : 'Note: an indicative estimate, not a formal quotation. Final pricing follows a site audit.';
+  const cell=(label,val,big)=>'<td style="padding:10px 14px;border:1px solid #e5e7eb">'
+    +'<div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em">'+label+'</div>'
+    +'<div style="font-size:'+(big?'20':'16')+'px;font-weight:700;color:#0f172a;margin-top:2px">'+(val||'—')+'</div></td>';
+  const html='<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.5">'
+    +'<div style="background:#0e7490;color:#fff;padding:16px 20px;border-radius:10px 10px 0 0">'
+      +'<div style="font-size:13px;opacity:.85">Jeromy Capsa — Portfolio Demo</div>'
+      +'<div style="font-size:18px;font-weight:700">'+m.title+' — ROI estimate</div></div>'
+    +'<div style="border:1px solid #e5e7eb;border-top:0;border-radius:0 0 10px 10px;padding:20px">'
+      +'<p>'+greet+'</p><p>'+lead+'</p>'
+      +'<table style="border-collapse:collapse;width:100%;margin:14px 0"><tr>'
+        +cell(L.inv,m.invest)+cell(L.pay,m.payback)+'</tr><tr>'
+        +cell(L.ben,m.benefit,true)+cell(L.roi,m.roi,true)+'</tr></table>'
+      +'<div style="background:#f0fdfa;border-left:3px solid #0e7490;padding:10px 14px;border-radius:6px;font-size:14px">'+m.vstmt+'</div>'
+      +'<p style="margin-top:16px">'+closing+'</p>'
+      +'<p style="margin-top:18px">— '+sig+'<br><span style="color:#6b7280;font-size:13px">Jeromy Capsa — Portfolio Demo</span></p>'
+      +'<p style="color:#9ca3af;font-size:11px;border-top:1px solid #eee;padding-top:10px;margin-top:18px">'+disc+'</p>'
+    +'</div></div>';
+  const text=greet+'\n\n'+lead+'\n\n'+L.inv+': '+m.invest+'\n'+L.pay+': '+m.payback+'\n'
+    +L.ben+': '+m.benefit+'\n'+L.roi+': '+m.roi+'\n\n'+closing+'\n\n— '+sig+', Jeromy Capsa — Portfolio Demo\n\n'+disc;
+  return {subject,html,text};
+}
+function sendEmail(){
+  if(!window.ROI_MAILER){ amsg('em_msg','err',T.em_needtool[li()]); return; }
+  const to=(document.getElementById('em_to').value||'').trim();
+  const cc=(document.getElementById('em_cc').value||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){ amsg('em_msg','err',T.em_bademail[li()]); return; }
+  const {subject,html,text}=buildEmail();
+  const btn=document.getElementById('em_btn'); btn.disabled=true;
+  amsg('em_msg','muted',T.em_sending[li()]);
+  fetch(window.ROI_MAILER+'/send',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({to:to,cc:cc,subject:subject,html:html,text:text})})
+    .then(r=>r.json())
+    .then(j=>{ if(j&&j.ok){ amsg('em_msg','ok',T.em_sent[li()]+' '+to); }
+               else { amsg('em_msg','err',(j&&j.error)||T.em_fail[li()]); } })
+    .catch(()=>amsg('em_msg','err',T.em_fail[li()]))
+    .finally(()=>{ btn.disabled=false; });
+}
+
+/* ---- calendar invite (.ics + Google Calendar), pure client-side ---- */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function calDefaults(){
+  const d=document.getElementById('cal_date');
+  if(d && !d.value){ const t=new Date(); t.setDate(t.getDate()+7); d.value=t.toISOString().slice(0,10); }
+  const ti=document.getElementById('cal_title');
+  if(ti && !ti.value){ ti.value=(lang==='ja'?'現地調査：':'Site visit — ')+(clientName()||(lang==='ja'?'お客様':'Client')); }
+}
+function calDateTime(){
+  const dv=(document.getElementById('cal_date')||{}).value;
+  const tv=(document.getElementById('cal_time')||{}).value||'10:00';
+  if(!dv) return null;
+  const start=new Date(dv+'T'+tv);
+  if(isNaN(start.getTime())) return null;
+  const end=new Date(start.getTime()+60*60*1000);
+  return {start:start,end:end,title:((document.getElementById('cal_title')||{}).value||'Site visit').trim()};
+}
+function icsStamp(dt){ return dt.getUTCFullYear()+pad2(dt.getUTCMonth()+1)+pad2(dt.getUTCDate())
+  +'T'+pad2(dt.getUTCHours())+pad2(dt.getUTCMinutes())+'00Z'; }
+function icsEsc(s){ return String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'); }
+function downloadICS(){
+  const e=calDateTime(); if(!e){ amsg('cal_msg','err',T.cal_nodate[li()]); return; }
+  const desc=(lang==='ja'?'ROIフォローアップ':'ROI follow-up');
+  const ce=clientEmailVal();
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JC-Portfolio//ROI//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:roi-'+Date.now()+'@roi','DTSTAMP:'+icsStamp(new Date()),
+    'DTSTART:'+icsStamp(e.start),'DTEND:'+icsStamp(e.end),
+    'SUMMARY:'+icsEsc(e.title),'DESCRIPTION:'+icsEsc(desc)];
+  if(ce) L.push('ATTENDEE;ROLE=REQ-PARTICIPANT;RSVP=TRUE:mailto:'+ce);   // client as guest
+  L.push('END:VEVENT','END:VCALENDAR');
+  const ics=L.join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='roi-followup.ics';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },0);
+  amsg('cal_msg','ok',T.cal_done[li()]);
+}
+function clientEmailVal(){ const v=((document.getElementById('em_to')||{}).value||'').trim(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?v:''; }
+function openGCal(){
+  const e=calDateTime(); if(!e){ amsg('cal_msg','err',T.cal_nodate[li()]); return; }
+  const desc=(lang==='ja'?'ROIフォローアップ':'ROI follow-up');
+  const ce=clientEmailVal();
+  let url='https://calendar.google.com/calendar/render?action=TEMPLATE'
+    +'&text='+encodeURIComponent(e.title)
+    +'&dates='+icsStamp(e.start)+'/'+icsStamp(e.end)
+    +'&details='+encodeURIComponent(desc);
+  if(ce) url+='&add='+encodeURIComponent(ce);   // invite the client as a guest
+  window.open(url,'_blank','noopener');
+  amsg('cal_msg','ok', ce ? T.cal_invited[li()] : T.cal_gopened[li()]);
+}
+
+/* ---- email via the rep's OWN mail client (desktop mailto OR Roundcube webmail) ----
+   No SMTP, no engine, no install: opens a pre-filled compose; the rep clicks Send. */
+var RC_DEFAULT = "";  /* JP reps paste their Roundcube URL once in Sending setup — kept OUT of the file so the public/shared copy never exposes internal infra. */
+function lsGet(k,d){ try{ return localStorage.getItem(k) || d; }catch(e){ return d; } }
+function loadSendSetup(){
+  var m=document.getElementById('em_method'); if(m) m.value=lsGet('roi_send_method','desktop');
+  var u=document.getElementById('em_rcurl'); if(u) u.value=lsGet('roi_rc_url', RC_DEFAULT);
+  var n=document.getElementById('em_repname'); if(n) n.value=lsGet('roi_rep_name','');
+  onMethodChange();
+}
+function onMethodChange(){
+  var m=document.getElementById('em_method'), r=document.getElementById('rcRow');
+  if(m&&r) r.style.display=(m.value==='roundcube')?'block':'none';
+}
+function toggleSendSetup(){ var s=document.getElementById('sendSetup'); if(s) s.style.display=(s.style.display==='none')?'block':'none'; }
+function saveSendSetup(){
+  var m=(document.getElementById('em_method')||{}).value||'desktop';
+  var u=((document.getElementById('em_rcurl')||{}).value||'').trim();
+  var n=((document.getElementById('em_repname')||{}).value||'').trim();
+  try{ localStorage.setItem('roi_send_method',m); localStorage.setItem('roi_rc_url',u); localStorage.setItem('roi_rep_name',n); }catch(e){}
+  amsg('em_msg','ok',T.em_saved2[li()]);
+}
+function emailText(){
+  var p=(activeTab==='water')?'w':'e', m=activeMetrics(), cn=clientName(), ja=(lang==='ja');
+  var sig=lsGet('roi_rep_name','') || 'Jeromy Capsa — Portfolio Demo';
+  var greet = ja ? ((cn||'ご担当者')+'様') : ('Hi'+(cn?' '+cn:'')+',');
+  var lead  = ja ? ('本日はお時間をいただきありがとうございました。'+m.title+'のROI試算の概要です。')
+                 : ('Thank you for your time today. Here is a summary of the '+m.title+' ROI estimate.');
+  var L = ja ? {inv:'初期投資',pay:'投資回収',ben:m.yrs+'年の純利益',roi:'ROI'}
+             : {inv:'Investment',pay:'Payback',ben:m.yrs+'-yr net benefit',roi:'ROI'};
+  var vtxt=(document.getElementById(p+'_vstmt')||{textContent:''}).textContent.trim();
+  var closing = ja ? '次のステップとして、現地調査のご相談をさせていただければ幸いです。'
+                   : "As a next step, I'd be glad to arrange a quick site visit.";
+  var disc = ja ? '※ 参考用の試算であり正式な見積りではありません。最終価格は現地調査後にご提示します。'
+                : 'Note: an indicative estimate, not a formal quotation. Final pricing follows a site audit.';
+  var body=greet+'\n\n'+lead+'\n\n'+L.inv+': '+m.invest+'\n'+L.pay+': '+m.payback+'\n'
+    +L.ben+': '+m.benefit+'\n'+L.roi+': '+m.roi+'\n\n'+vtxt+'\n\n'+closing+'\n\n— '+sig+'\nJeromy Capsa — Portfolio Demo\n\n'+disc;
+  var subject = ja ? ('ROI試算'+(cn?'：'+cn:'')) : ('ROI estimate'+(cn?' — '+cn:''));
+  return {subject:subject, body:body};
+}
+function openEmail(){
+  var to=((document.getElementById('em_to')||{}).value||'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){ amsg('em_msg','err',T.em_bademail[li()]); return; }
+  var e=emailText(), method=lsGet('roi_send_method','desktop');
+  if(method==='roundcube'){
+    var base=lsGet('roi_rc_url', RC_DEFAULT).trim();
+    if(!base){ amsg('em_msg','err',T.em_norc[li()]); toggleSendSetup(); return; }
+    if(base.charAt(base.length-1)!=='/') base+='/';
+    window.open(base+'?_task=mail&_action=compose&_to='+encodeURIComponent(to)
+      +'&_subject='+encodeURIComponent(e.subject)+'&_body='+encodeURIComponent(e.body),'_blank','noopener');
+  } else {
+    window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(e.subject)+'&body='+encodeURIComponent(e.body);
+  }
+  amsg('em_msg','ok',T.em_opened[li()]);
+}
+function copyEmail(){
+  var e=emailText(), txt='To: '+(((document.getElementById('em_to')||{}).value||'').trim())+'\n'
+        +'Subject: '+e.subject+'\n\n'+e.body;
+  function done(ok){ amsg('em_msg', ok?'ok':'err', ok?T.em_copied[li()]:T.em_copyfail[li()]); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){done(true);}, function(){fallbackCopy(txt,done);});
+  } else { fallbackCopy(txt,done); }
+}
+function fallbackCopy(txt,done){
+  try{ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select(); var ok=document.execCommand('copy'); ta.remove(); done(ok); }
+  catch(err){ done(false); }
+}
+
+/* v2 init (runs after the original init above; DOM is ready) */
+applyMode(); loadSendSetup(); calDefaults();
+
+/* GlowCard pointer sync (matches index.html — one rAF-throttled listener) */
+(function(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var root=document.documentElement,raf=null,px=0,py=0;
+  addEventListener('pointermove',function(e){ px=e.clientX; py=e.clientY;
+    if(!raf) raf=requestAnimationFrame(function(){ raf=null;
+      root.style.setProperty('--x',px.toFixed(1));
+      root.style.setProperty('--y',py.toFixed(1));
+      root.style.setProperty('--xp',(px/innerWidth).toFixed(3)); });
+  },{passive:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jeromy Capsa · Industrial Solutions Architect / Sales Engineer</title>
+<meta name="description" content="Jeromy Capsa, an industrial solutions architect who turns complex IIoT and edge-AI systems into business value, from the strategy and the business case to the working build and the delivered project." />
+<meta name="theme-color" content="#0f2238" />
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="Jeromy Capsa · Industrial Solutions Architect / Sales Engineer" />
+<meta property="og:description" content="Discipline learned on a semiconductor line, compounded through commerce and instruments, now architecting industrial AI systems, and the proof is a machine he built himself." />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2238'/%3E%3Cg fill='none' stroke='%2334a0e0' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M5 20h22'/%3E%3Cpath d='M6 15l5 3 4-7 5 5 5-8'/%3E%3C/g%3E%3C/svg%3E" />
+<style>
+/* ============================ FONTS (bundled, offline) ============================ */
+/* Geist + Geist Mono (OFL 1.1, Vercel via Google Fonts) — variable weight 100–900, latin subset.
+   Swapped from Kanit/Instrument Serif 2026-07-07 (scale.com direction, Jeromy-locked). */
+@font-face{font-family:'Geist';src:url('./assets/fonts/geist-var.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('./assets/fonts/geist-mono-var.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+
+/* ============================ TOKENS ============================ */
+/* One visual system with the ROI exhibit: cool engineering paper, ink-navy type,
+   trust-blue (the ask / the system), gain-green (the return), amber for caveats only. */
+:root{
+  --paper:#eef1f5; --surface:#ffffff; --surface-2:#f6f8fb;
+  --ink:#0f2238; --muted:#455870; --faint:#566a83;
+  --line:#d6dee7; --line-strong:#b6c3d1;
+  --trust:#1565a8; --trust-deep:#0d4677; --gain:#0e9e6e; --gain-ink:#0a7350; --warn:#a85f0d;
+  --tint-trust:#eaf1f8; --tint-gain:#e7f5ef;
+  --void:#060a12; --void-2:#0c1420; --void-line:#1c2a3a;
+  --dk-ink:#d7e2ee; --dk-blue:#6aa1ff; --dk-teal:#4ec9b0;
+  --maxw:1080px; --measure:66ch;
+  /* --serif now = DISPLAY role (same grotesque, size does the drama — scale.com formula); serif retired 07-07 */
+  --serif:'Geist',system-ui,-apple-system,sans-serif;
+  --sans:'Geist',system-ui,-apple-system,sans-serif;
+  --mono:'Geist Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-weight:400; line-height:1.6;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:hidden;
+}
+.serif{font-family:var(--serif);font-weight:400;font-style:normal}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.012em}
+b,strong{font-weight:600;color:var(--ink)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+a{color:var(--trust-deep);text-decoration:none}
+::selection{background:rgba(21,101,168,.16)}
+
+/* short tracked label (uppercase) — reserved for short strings only */
+.tag{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+/* longer descriptor / meta line — normal case, keeps word-shapes readable */
+.metaline{font-family:var(--mono);font-weight:500;font-size:.78rem;letter-spacing:.02em;color:var(--muted)}
+.rule{height:1px;background:var(--line);border:0}
+
+/* stamp */
+.stamp{display:inline-flex;align-items:center;gap:7px;font-family:var(--sans);font-weight:600;font-size:.68rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--gain-ink);border:1.5px solid var(--gain-ink);
+  border-radius:5px;padding:5px 10px;background:var(--tint-gain)}
+.stamp svg{width:12px;height:12px}
+
+/* ============================ LAYOUT ============================ */
+section{position:relative;padding:clamp(76px,12vh,150px) 24px;scroll-margin-top:64px}
+.wrap{max-width:var(--maxw);margin:0 auto;width:100%}
+.narrow{max-width:760px}
+.acthead{display:flex;align-items:baseline;gap:16px;margin-bottom:30px}
+.actno{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2.1rem);color:var(--trust);opacity:.62;line-height:1}
+.acttitle{font-size:clamp(1.9rem,4.4vw,3rem);color:var(--ink);font-weight:400}
+.acthead .rule{flex:1;align-self:center;margin-left:6px}
+.lead{font-family:var(--serif);font-size:clamp(1.3rem,2.5vw,1.9rem);line-height:1.34;color:var(--ink);max-width:var(--measure)}
+.lead .q{color:var(--trust-deep)}
+p.body{max-width:var(--measure);color:var(--muted);font-size:1.02rem;margin-top:16px}
+p.body + p.body{margin-top:13px}
+.kicker{margin-bottom:12px}
+
+/* ============================ NAV ============================ */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(238,241,245,.9);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:11px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--sans);font-weight:600;font-size:.82rem;letter-spacing:.03em;color:var(--ink)}
+.brand svg{width:19px;height:19px}
+.nav-links{display:flex;gap:26px}
+.nav-links a{font-family:var(--sans);font-weight:400;font-size:.84rem;color:var(--muted);transition:color .18s}
+.nav-links a:hover{color:var(--trust-deep)}
+@media(max-width:680px){.nav-links{display:none}}
+
+/* ============================ HERO / MASTHEAD ============================ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:96px 24px 60px} /* side padding matches section (audit 07-07 F1: header lacked section's 24px) */
+.doc-head{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:2px solid var(--ink);
+  border-bottom:1px solid var(--line);padding:9px 2px;margin-bottom:clamp(26px,5vh,52px)}
+.name{font-size:clamp(3.3rem,12vw,7.4rem);line-height:.9;color:var(--ink);letter-spacing:-.005em}
+.role-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 26px}
+.role-line .r{font-family:var(--sans);font-weight:600;font-size:clamp(.86rem,1.6vw,1.02rem);letter-spacing:.11em;text-transform:uppercase;color:var(--trust-deep)}
+.role-line .rule{width:min(120px,18vw)}
+.pitch{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.15rem);line-height:1.3;color:var(--ink);max-width:24ch}
+.pitch .em{color:var(--trust-deep)}
+@media(min-width:900px){.pitch{max-width:32ch}}
+
+/* metric ledger */
+.ledger{margin-top:clamp(30px,5vh,50px);border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);
+  box-shadow:0 6px 26px rgba(0,0,0,.06);overflow:hidden}
+.ledger-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.ledger-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.metric{padding:22px 18px 20px;border-right:1px solid var(--line)}
+.metric:last-child{border-right:0}
+.metric .v{font-family:var(--mono);font-size:clamp(2.2rem,5.4vw,3.3rem);line-height:.95;color:var(--trust-deep)}
+.metric .v .s{font-size:.5em;color:var(--muted)}
+.metric.g .v{color:var(--gain-ink)}
+.metric .l{margin-top:8px;color:var(--muted);font-size:.92rem;line-height:1.45}
+@media(max-width:620px){.ledger-grid{grid-template-columns:1fr}.metric{border-right:0;border-bottom:1px solid var(--line)}.metric:last-child{border-bottom:0}}
+.wins{display:flex;flex-wrap:wrap;gap:6px 26px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
+.wins .w{color:var(--muted);font-size:.85rem;line-height:1.45}
+.wins .w b{color:var(--trust-deep)}
+
+.scrollcue{display:flex;align-items:center;gap:10px;margin-top:38px;color:var(--faint)}
+.mouse{width:20px;height:32px;border:1.5px solid var(--line-strong);border-radius:11px;position:relative;flex:none}
+.mouse::after{content:'';position:absolute;top:6px;left:50%;width:3px;height:6px;border-radius:2px;background:var(--trust);transform:translateX(-50%);animation:wheel 1.7s infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,10px)}}
+
+/* ============================ ACT I — control chart ============================ */
+.split{display:grid;grid-template-columns:1fr;gap:34px;align-items:center}
+@media(min-width:860px){.split{grid-template-columns:1.05fr 1fr;gap:52px}.split.rev>.col-fig{order:-1}}
+.figure{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px 18px 12px;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+.figure figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--faint);font-size:.8rem;letter-spacing:.03em}
+.chart{width:100%;height:auto;display:block}
+.ctl-lim{stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 5;opacity:.75}
+.ctl-mid{stroke:var(--trust);stroke-width:1.4;opacity:.6}
+.ctl-axis{stroke:var(--line-strong);stroke-width:1.2}
+.ctl-line{fill:none;stroke:var(--trust-deep);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.ctl-dot{fill:var(--surface);stroke:var(--trust-deep);stroke-width:2}
+.ctl-txt{fill:var(--faint);font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.5s cubic-bezier(.4,.1,.2,1)}
+.in .draw{stroke-dashoffset:0}
+.fade-dot{opacity:0;transition:opacity .5s ease}
+.in .fade-dot{opacity:1}
+
+/* ============================ ACT II — two lean columns ============================ */
+.duo{display:grid;grid-template-columns:1fr;gap:26px;margin-top:8px}
+@media(min-width:760px){.duo{grid-template-columns:1fr 1fr;gap:40px}}
+.duo .unit{border-top:2px solid var(--ink);padding-top:16px}
+.duo h3{font-size:1.5rem;margin-bottom:4px}
+.statline{display:flex;flex-wrap:wrap;gap:22px;margin:14px 0 6px}
+.statline .s{display:flex;flex-direction:column}
+.statline .s .v{font-family:var(--mono);font-size:1.8rem;line-height:1;color:var(--trust-deep)}
+.statline .s.g .v{color:var(--gain-ink)}
+.statline .s .k{color:var(--muted);font-size:.84rem;margin-top:5px;line-height:1.35}
+.minibar{height:7px;border-radius:4px;background:var(--tint-trust);overflow:hidden;margin-top:4px;max-width:180px}
+.minibar>span{display:block;height:100%;width:0;background:var(--trust);border-radius:4px;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.in .minibar>span{width:var(--w,60%)}
+
+/* ============================ ACT III — modest compliance band ============================ */
+.band{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:30px;box-shadow:0 6px 26px rgba(0,0,0,.05)}
+@media(max-width:540px){.band{padding:22px}}
+.band-grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:22px}
+@media(min-width:720px){.band-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.band-grid{grid-template-columns:repeat(4,1fr)}}
+.cell .h{font-family:var(--sans);font-weight:600;color:var(--ink);font-size:.98rem;margin-bottom:5px}
+.cell .d{color:var(--muted);font-size:.9rem;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{font-family:var(--sans);font-weight:600;font-size:.76rem;letter-spacing:.02em;color:var(--trust-deep);
+  background:var(--tint-trust);border:1px solid var(--line);border-radius:6px;padding:6px 11px}
+
+/* ============================ ACT IV — the architect chapter ============================ */
+.narrative{max-width:var(--measure)}
+.dl-line{fill:none;stroke:var(--warn);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.dl-fore{fill:none;stroke:var(--trust-deep);stroke-width:2.6;stroke-dasharray:2 6;stroke-linecap:round}
+.dl-dot{fill:var(--surface);stroke:var(--warn);stroke-width:2.2}
+.dl-dot.turn{stroke:var(--trust-deep);fill:var(--trust-deep)}
+.dl-val{fill:var(--ink);font-family:var(--mono);font-size:15px}
+.dl-yr{fill:var(--faint);font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em}
+.dl-note{fill:var(--trust-deep);font-family:var(--mono);font-size:11px;font-weight:500}
+.proof{display:grid;grid-template-columns:1fr;gap:0;margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.pcard{padding:20px 22px;border-bottom:1px solid var(--line)}
+.pcard:last-child{border-bottom:0}
+.pcard .pt{font-family:var(--sans);font-weight:600;color:var(--ink);font-size:1.04rem}
+.pcard .pmeta{color:var(--faint);font-size:.82rem;margin:3px 0 8px;font-weight:600}
+.pcard .pd{color:var(--muted);font-size:.95rem;line-height:1.55}
+.pcard .win{color:var(--gain-ink);font-weight:600}
+.pcard.secondary{background:var(--surface-2)}
+.doctrine{margin-top:30px;border-top:1px solid var(--line-strong);padding-top:22px}
+.doctrine .lead{font-size:clamp(1.2rem,2.3vw,1.6rem)}
+.scope-note{margin-top:18px;color:var(--muted);font-size:.9rem;max-width:var(--measure);line-height:1.55}
+
+/* exhibit placard */
+.exhibit{margin-top:36px;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;background:var(--surface)}
+.exhibit:not(.exhibit-dark){box-shadow:0 12px 40px rgba(0,0,0,.07)}
+.exhibit-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.exhibit-top .xt{font-family:var(--sans);font-weight:600;color:var(--ink);font-size:1rem}
+.exhibit-top .xr{color:var(--muted);font-size:.85rem;margin-top:3px;max-width:52ch;line-height:1.45}
+.exhibit-open{flex:none;font-family:var(--sans);font-weight:600;font-size:.82rem;color:var(--trust-deep);border:1px solid var(--line-strong);border-radius:8px;padding:8px 13px;white-space:nowrap;transition:background .18s,border-color .18s}
+.exhibit-open:hover{background:var(--tint-trust);border-color:var(--trust)}
+.exhibit-frame{position:relative;width:100%;height:min(72vh,680px);background:var(--surface)}
+.exhibit-frame iframe{width:100%;height:100%;border:0;display:block}
+.exhibit-dark{border-color:var(--void-line);background:var(--void-2);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.exhibit-dark .exhibit-top{background:#0a1019;border-bottom-color:var(--void-line)}
+.exhibit-dark .exhibit-top .xt{color:var(--dk-ink)}
+.exhibit-dark .exhibit-top .xr{color:#93a6ba}
+.exhibit-dark .exhibit-open{color:var(--dk-teal);border-color:var(--void-line)}
+.exhibit-dark .exhibit-open:hover{background:rgba(78,201,176,.1);border-color:var(--dk-teal)}
+.exhibit-dark .exhibit-frame{background:var(--void)}
+
+/* ============================ ACT V — the dark flip ============================ */
+.dark{background:var(--void);color:var(--dk-ink)}
+.dark .actno{color:var(--dk-teal);opacity:.8}
+.dark .acttitle{color:#fff}
+.dark .rule{background:var(--void-line)}
+.dark .tag,.dark .metaline{color:#93a6ba}
+.dark .lead{color:var(--dk-ink)}
+.dark .lead .q{color:var(--dk-blue)}
+.dark p.body{color:#a6b7c9}
+.dark .stack{display:grid;grid-template-columns:1fr;gap:10px;margin-top:26px}
+@media(min-width:720px){.dark .stack{grid-template-columns:repeat(3,1fr)}}
+.dchip{border:1px solid var(--void-line);border-radius:10px;background:var(--void-2);padding:15px 16px}
+.dchip .dh{font-family:var(--sans);font-weight:600;color:var(--dk-ink);font-size:.94rem}
+.dchip .dd{color:#93a6ba;font-size:.85rem;margin-top:4px;line-height:1.5}
+.dark .exhibit{margin-top:34px}
+
+/* ============================ ACT VI — the operating system ============================ */
+.os-grid{display:grid;grid-template-columns:1fr;gap:0;margin-top:8px;border-top:1px solid var(--line)}
+.os-row{display:grid;grid-template-columns:1fr;gap:6px;padding:17px 4px;border-bottom:1px solid var(--line)}
+@media(min-width:720px){.os-row{grid-template-columns:210px 1fr;gap:28px;align-items:baseline}}
+.os-row .m{font-family:var(--mono);font-size:1.2rem;color:var(--ink)}
+.os-row .u{color:var(--muted);font-size:.96rem;line-height:1.55;max-width:62ch}
+.os-callback{display:flex;align-items:center;gap:12px;margin-top:26px;color:var(--muted);font-size:.9rem;max-width:60ch}
+.os-callback svg{width:74px;height:26px;flex:none}
+
+/* ============================ ACT VII — the ask ============================ */
+.ask{background:var(--surface);border-top:1px solid var(--line)}
+.dark,.ask{padding-top:104px;padding-bottom:104px}
+@media(max-width:700px){.dark,.ask{padding-top:78px;padding-bottom:78px}}
+.roles{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 6px}
+.role-chip{font-family:var(--sans);font-weight:600;font-size:.88rem;color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:8px 14px;background:var(--surface-2)}
+.role-chip.lead-role{color:#fff;background:var(--trust-deep);border-color:var(--trust-deep)}
+.walk{margin-top:30px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:30px}
+@media(max-width:540px){.walk{padding:22px}}
+.walk .lead{font-size:clamp(1.15rem,2.2vw,1.5rem)}
+.contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.cbtn{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:500;font-size:.96rem;
+  padding:13px 20px;border-radius:10px;transition:background .16s,border-color .16s}
+.cbtn svg{width:18px;height:18px}
+.cbtn.primary{background:var(--trust-deep);color:#fff}
+.cbtn.primary:hover{background:#0a3a63}
+.cbtn.ghost{border:1px solid var(--line-strong);color:var(--trust-deep)}
+.cbtn.ghost:hover{background:var(--tint-trust);border-color:var(--trust)}
+footer{padding:34px 24px 46px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.foot-in{max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* ============================ REVEAL ============================ */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(0,0,.2,1),transform .7s cubic-bezier(0,0,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ============================ DARK-CINEMATIC BOOKENDS (code-first upgrade, 2026-07-07) ============================ */
+/* liquid glass (from reference/hero.txt) — CTA + accents over the shader */
+.liquid-glass{position:relative;overflow:hidden;border:none;border-radius:inherit;background:rgba(255,255,255,.03);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);box-shadow:inset 0 1px 1px rgba(255,255,255,.10)}
+.liquid-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.14) 22%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 60%,rgba(255,255,255,.14) 80%,rgba(255,255,255,.45));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.liquid-glass{background:rgba(12,20,32,.8)}}
+
+/* nav → floating dark glass pill (reads over the dark hero AND the paper acts) */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;
+  display:flex;justify-content:center;padding:13px 16px}
+.nav-pill{display:flex;align-items:center;gap:clamp(14px,3vw,30px);width:auto;max-width:calc(100% - 8px);
+  border-radius:999px;padding:8px 20px;background:rgba(9,14,22,.62);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.nav-pill .brand{color:#eaf1f8}
+.nav-pill .nav-links a{color:rgba(215,226,238,.72)}
+.nav-pill .nav-links a:hover{color:#fff}
+
+/* ---- DARK HERO ---- */
+.hero{position:relative;overflow:hidden;background:var(--void);color:var(--dk-ink);isolation:isolate}
+.hero-shader{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;background:var(--void)}
+.hero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(6,10,18,.9) 0%,rgba(6,10,18,.66) 38%,rgba(6,10,18,.22) 72%,rgba(6,10,18,.06) 100%),
+             linear-gradient(180deg,rgba(6,10,18,.5) 0%,rgba(6,10,18,0) 24%,rgba(6,10,18,.12) 66%,rgba(6,10,18,.94) 100%)}
+.hero>.wrap{position:relative;z-index:2}
+.hero .doc-head{border-top-color:rgba(215,226,238,.5);border-bottom-color:var(--void-line)}
+.hero .tag,.hero .metaline{color:#9fb2c6}
+.hero .name{color:#fff;text-shadow:0 2px 44px rgba(0,0,0,.5)}
+.hero .role-line .r{color:var(--dk-blue)}
+.hero .role-line .rule{background:var(--void-line)}
+.hero .pitch{color:#e7eef6}
+.hero .pitch .em{color:var(--dk-blue)}
+.hero .scrollcue{color:#8ca0b4}
+.hero .mouse{border-color:rgba(215,226,238,.4)}
+.hero .mouse::after{background:var(--dk-teal)}
+
+/* word pull-up on the name (framer-motion WordsPullUp, ported to vanilla) */
+.hero-title .word{display:inline-block;will-change:transform,opacity}
+.hero-title .word + .word{margin-left:.28em}
+.hero-title.anim .word{opacity:0;transform:translateY(28px)}
+.hero-title.anim.in .word{opacity:1;transform:none;transition:opacity .7s cubic-bezier(0,0,.2,1),transform .7s cubic-bezier(0,0,.2,1)}
+.hero-title.anim.in .word:nth-child(2){transition-delay:.10s}
+.hero-title.anim.in .word:nth-child(3){transition-delay:.20s}
+
+/* hero ledger → dark glass card */
+.hero .ledger{background:rgba(12,20,32,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.hero .ledger-top{background:rgba(255,255,255,.03);border-bottom-color:rgba(255,255,255,.09)}
+.hero .ledger .tag{color:#9fb2c6}
+.hero .stamp{color:var(--dk-teal);border-color:rgba(78,201,176,.5);background:rgba(78,201,176,.08)}
+.hero .metric{border-right-color:rgba(255,255,255,.09)}
+.hero .metric .v{color:var(--dk-blue)}
+.hero .metric.g .v{color:var(--dk-teal)}
+.hero .metric .v .s{color:#8ca0b4}
+.hero .metric .l{color:#a9bccf}
+.hero .wins{background:rgba(255,255,255,.03);border-top-color:rgba(255,255,255,.09)}
+.hero .wins .w{color:#a9bccf}
+.hero .wins .w b{color:var(--dk-ink)}
+@media(max-width:620px){.hero .metric{border-right:0;border-bottom-color:rgba(255,255,255,.09)}}
+
+/* hero CTA pill */
+.hero-cta{display:inline-flex;align-items:center;gap:11px;margin-top:30px;border-radius:999px;
+  padding:11px 13px 11px 22px;color:#fff;font-family:var(--sans);font-weight:500;font-size:.95rem;cursor:pointer}
+.hero-cta .arw{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;
+  background:var(--dk-blue);color:var(--void);transition:transform .2s}
+.hero-cta:hover .arw{transform:translateX(3px)}
+.hero-cta .arw svg{width:16px;height:16px}
+
+/* ---- ACT V — telemetry particle field ---- */
+#build{position:relative;overflow:hidden}
+.actv-particles{position:absolute;inset:0;z-index:0;display:block;opacity:.55;pointer-events:none}
+#build>.wrap{position:relative;z-index:1}
+
+/* ---- DARK CLOSE (#ask carries class="dark") ---- */
+.ask{background:var(--void);border-top:1px solid var(--void-line)}
+.ask .role-chip{color:var(--dk-ink);background:rgba(255,255,255,.04);border-color:var(--void-line)}
+.ask .role-chip.lead-role{color:#fff;background:var(--trust-deep);border-color:var(--trust)}
+.ask .walk{background:rgba(12,20,32,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.1)}
+.ask .walk p.body{color:#a6b7c9}
+.ask .cbtn.ghost{border-color:var(--void-line);color:var(--dk-teal)}
+.ask .cbtn.ghost:hover{background:rgba(78,201,176,.1);border-color:var(--dk-teal)}
+footer{background:var(--void);border-top-color:var(--void-line);color:#8ca0b4}
+
+/* ---- hero accent NEON (Jeromy 07-07 iter-2: "mas malapit dapat sa neon… parang pastel kaya di makita") —
+   high-chroma electric blue #2fb8ff + neon mint #00eaa8, crisp core + tight bloom; hero-scoped only;
+   shader values untouched (his lab-locked tune) ---- */
+.hero .role-line .r{color:#2fb8ff;text-shadow:0 0 18px rgba(47,184,255,.55)}
+.hero .pitch .em{color:#3cc1ff;text-shadow:0 0 20px rgba(47,184,255,.5)}
+.hero .metric .v{color:#2fb8ff;text-shadow:0 0 24px rgba(47,184,255,.4)}
+.hero .metric.g .v{color:#00eaa8;text-shadow:0 0 24px rgba(0,234,168,.45)}
+.hero .stamp{color:#00eaa8;border-color:rgba(0,234,168,.6);background:rgba(0,234,168,.1)}
+.hero .hero-cta .arw{background:#2fb8ff;box-shadow:0 0 20px rgba(47,184,255,.6)}
+.hero .mouse::after{background:#00eaa8}
+
+/* ---- GlowCard spotlight (ported from React GlowCard ref → vanilla; brand-locked teal→blue hue,
+   dark bookend cards only). Pointer coords ride :root --x/--y/--xp; background-attachment:fixed
+   makes viewport coords work for every card. Fine-pointer devices only. ---- */
+@media (hover:hover) and (pointer:fine){
+  .glow-card{position:relative;--gc-hue:calc(165 + var(--xp,0)*55)}
+  /* interior spotlight — needs the higher-specificity pair to beat the background: shorthands */
+  .hero .ledger.glow-card,.ask .walk.glow-card{
+    background-image:radial-gradient(220px 220px at calc(var(--x,-999)*1px) calc(var(--y,-999)*1px),
+      hsl(var(--gc-hue) 80% 62% / .08),transparent 100%);
+    background-attachment:fixed;background-repeat:no-repeat}
+  /* border ring — same white-xor mask trick as .liquid-glass::before (proven in this file) */
+  .glow-card::before,.glow-card::after{content:"";pointer-events:none;position:absolute;inset:0;
+    border-radius:inherit;padding:1.4px;background-repeat:no-repeat;background-attachment:fixed;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude}
+  .glow-card::before{background-image:radial-gradient(160px 160px at calc(var(--x,-999)*1px) calc(var(--y,-999)*1px),
+    hsl(var(--gc-hue) 90% 55% / .55),transparent 100%);filter:brightness(1.8)}
+  .glow-card::after{background-image:radial-gradient(100px 100px at calc(var(--x,-999)*1px) calc(var(--y,-999)*1px),
+    hsl(0 0% 100% / .5),transparent 100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero .ledger.glow-card,.ask .walk.glow-card{background-image:none}
+  .glow-card::before,.glow-card::after{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  .draw{stroke-dashoffset:0!important}
+  .minibar>span{width:var(--w,60%)!important}
+  .fade-dot{opacity:1!important}
+  .hero-title .word{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ NAV ============================ -->
+<nav>
+  <div class="nav-pill">
+    <span class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f2238"/><g stroke="#34a0e0" stroke-width="1.7" stroke-linecap="round"><path d="M5 20h22"/><path d="M6 15l5 3 4-7 5 5 5-8"/></g></svg>
+      Jeromy Capsa · Dossier
+    </span>
+    <div class="nav-links">
+      <a href="#origin">Origin</a>
+      <a href="#architect">The Architect</a>
+      <a href="#build">The Build</a>
+      <a href="#os">Frameworks</a>
+      <a href="#ask">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================ HERO ============================ -->
+<header class="hero" id="top">
+  <canvas class="hero-shader" aria-hidden="true"></canvas>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="doc-head rv">
+      <span class="tag">Professional Dossier</span>
+      <span class="metaline">Mechanical Eng. · IIoT / Edge-AI · Manila</span>
+    </div>
+
+    <h1 class="name hero-title"><span class="word">Jeromy</span><span class="word">Capsa</span></h1>
+
+    <div class="role-line rv">
+      <span class="r">Industrial Solutions Architect</span>
+      <span class="rule"></span>
+      <span class="r">Sales Engineer</span>
+    </div>
+
+    <p class="pitch rv">A strategic solutions architect who turns complex <span class="em">IIoT and edge-AI systems</span> into business value. He owns the whole arc, from strategy and GTM to the working build and the delivered project.</p>
+
+    <a class="hero-cta liquid-glass rv" href="#origin">Read the dossier <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+
+    <div class="ledger glow-card rv">
+      <div class="ledger-top">
+        <span class="tag">Headline metrics</span>
+        <span class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Ledger-verified</span>
+      </div>
+      <div class="ledger-grid">
+        <div class="metric">
+          <div class="v num" data-count="543" data-suffix="%">0%</div>
+          <div class="l">5-year ROI on an investment-grade energy business case (about a 9-month payback).</div>
+        </div>
+        <div class="metric g">
+          <div class="v num" data-count="100" data-suffix="%">0%</div>
+          <div class="l">Fail-safe local logic: safety controls survive a dead internet link, by design.</div>
+        </div>
+        <div class="metric">
+          <div class="v num"><span class="s">&lt;</span>6<span class="s"> mo</span></div>
+          <div class="l">From a stalled pipeline to funded enterprise projects, after an audit-driven rebuild.</div>
+        </div>
+      </div>
+      <div class="wins">
+        <span class="w"><b>Phase-2 expansion</b> approved by the company president</span>
+        <span class="w">Audit recommendations adopted as <b>president directives</b></span>
+        <span class="w"><b>~29-script automation</b> ran a utility-scale sealed bid</span>
+      </div>
+    </div>
+
+    <div class="scrollcue rv"><span class="mouse"></span><span class="tag">Scroll</span></div>
+  </div>
+</header>
+
+<main>
+<!-- ============================ ACT I — ORIGIN ============================ -->
+<section id="origin">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">I</span><h2 class="acttitle">The Origin: the Line</h2><span class="rule"></span></div>
+    <div class="split rev">
+      <div class="col-txt">
+        <p class="lead rv">The factory taught me that <span class="q">systems fail in patterns,</span> and patterns can be engineered away.</p>
+        <p class="body rv">The first job was on a semiconductor production line: statistical process control, failure analysis, yield optimization. The daily language was OEE, MTTR and MTBF, and departmental strategic planning drawn against the numbers.</p>
+        <p class="body rv">That is where the habit formed: FMEA, DMAIC, structured root-cause. Not a set of certificates picked up later, but a reflex learned where a drifting process shows up as scrap. Every role since has run on it.</p>
+        <p class="metaline rv" style="margin-top:16px">Product Process Engineer · ROHM Electronics Philippines · 2021–2022</p>
+      </div>
+      <figure class="figure rv col-fig">
+        <svg class="chart" viewBox="0 0 460 250" role="img" aria-label="A statistical process-control chart with measurements holding inside the upper and lower control limits.">
+          <line class="ctl-axis" x1="44" y1="210" x2="440" y2="210"/>
+          <line class="ctl-axis" x1="44" y1="30" x2="44" y2="210"/>
+          <line class="ctl-lim" x1="44" y1="62" x2="440" y2="62"/>
+          <line class="ctl-mid" x1="44" y1="120" x2="440" y2="120"/>
+          <line class="ctl-lim" x1="44" y1="178" x2="440" y2="178"/>
+          <text class="ctl-txt" x="52" y="55">UCL</text>
+          <text class="ctl-txt" x="52" y="135">x̄</text>
+          <text class="ctl-txt" x="52" y="193">LCL</text>
+          <polyline class="ctl-line draw" points="70,132 104,108 138,138 172,96 206,124 240,150 274,104 308,132 342,88 376,128 410,116"/>
+          <g class="fade-dot">
+            <circle class="ctl-dot" cx="70" cy="132" r="4"/><circle class="ctl-dot" cx="104" cy="108" r="4"/>
+            <circle class="ctl-dot" cx="138" cy="138" r="4"/><circle class="ctl-dot" cx="172" cy="96" r="4"/>
+            <circle class="ctl-dot" cx="206" cy="124" r="4"/><circle class="ctl-dot" cx="240" cy="150" r="4"/>
+            <circle class="ctl-dot" cx="274" cy="104" r="4"/><circle class="ctl-dot" cx="308" cy="132" r="4"/>
+            <circle class="ctl-dot" cx="342" cy="88" r="4"/><circle class="ctl-dot" cx="376" cy="128" r="4"/>
+            <circle class="ctl-dot" cx="410" cy="116" r="4"/>
+          </g>
+        </svg>
+        <figcaption><span>Fig. I · process holding inside control limits</span><span>SPC · yield · OEE</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT II — THE ENGINE ============================ -->
+<section id="engine">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">II</span><h2 class="acttitle">Learning the Engine</h2><span class="rule"></span></div>
+    <p class="lead rv narrow">Discipline without a market is a hobby. The next chapters were commerce and craft: the numbers, and the brand.</p>
+    <div class="duo">
+      <div class="unit rv">
+        <h3 class="serif">The numbers</h3>
+        <div class="metaline" style="margin:2px 0 4px">Business Development · PHDADS · 2022–2023</div>
+        <div class="statline">
+          <div class="s"><span class="v num">14%</span><span class="k">open rate<br>from 1,000 cold leads</span></div>
+          <div class="s g"><span class="v num">+59%</span><span class="k">organic engagement<br>via structured planning</span></div>
+        </div>
+        <div class="minibar" style="--w:70%"><span></span></div>
+        <p class="body">A five-phase email program built on structured content planning. Demand generation treated as a measurable process, not a hope.</p>
+      </div>
+      <div class="unit rv">
+        <h3 class="serif">The brand</h3>
+        <div class="metaline" style="margin:2px 0 4px">E-commerce Branding &amp; Strategy · Cusmiz · 2023</div>
+        <p class="body" style="margin-top:14px">Visual branding strategy, brand-identity systems and product visualization for B2B e-commerce conversion. The proof that this profile is not a pure-techie read: it can make the numbers <em>and</em> shape how a product is seen.</p>
+        <p class="body">Numbers and brand, then back to hard things that are not allowed to fail.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT III — PRECISION ============================ -->
+<section id="precision">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">III</span><h2 class="acttitle">Precision &amp; Compliance</h2><span class="rule"></span></div>
+    <div class="band rv">
+      <p class="lead">Critical environments, standards first. A modest but load-bearing chapter: instruments measure the system before you earn the right to design it.</p>
+      <div class="band-grid">
+        <div class="cell"><div class="h">Regulated environments</div><div class="d">FDA / 21 CFR Part 11 monitoring for vaccine cold storage and semiconductor clean rooms.</div></div>
+        <div class="cell"><div class="h">Control loops</div><div class="d">Humidity and temperature monitoring loops, plus industrial dehumidification for critical spaces.</div></div>
+        <div class="cell"><div class="h">Full service arc</div><div class="d">Pre-sales through post-sales, including on-site instrument calibration.</div></div>
+        <div class="cell"><div class="h">Certified measurement</div><div class="d">4× Vaisala certifications in humidity, HVAC measurement, cold-storage alarming and continuous monitoring.</div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">Sales Engineer · Acez Instruments · 2024–2025</span>
+        <span class="chip">21 CFR Part 11</span><span class="chip">Clean-room HVAC</span><span class="chip">Cold-chain</span><span class="chip">Calibration</span>
+      </div>
+      <p class="body" style="margin-top:20px">Instruments measure the system. The next step was designing the system.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT IV — THE ARCHITECT ============================ -->
+<section id="architect">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">IV</span><h2 class="acttitle">The Architect Chapter</h2><span class="rule"></span></div>
+    <p class="metaline kicker rv">Current · Industrial Solutions Architect / Sales Engineer · a Japanese-owned industrial automation &amp; IoT systems integrator · 2025–present</p>
+    <p class="lead rv narrow">He walked into a three-year decline, audited it himself, then rebuilt the commercial engine wearing every hat at once.</p>
+
+    <div class="split" style="margin-top:34px">
+      <div class="col-txt narrative">
+        <p class="body rv">When he joined in 2025, service income had fallen for three straight years and new business had stalled around a single legacy room-automation line. He <b>authored the corporate audit and transformation blueprint himself</b>, a management-consulting-grade document: a financial diagnosis that root-caused the decline to a "failure of breadth" generalist model, an identity pivot to specialized <b>B2B IIoT systems integration</b>, a tiered competitive matrix, and a trust-signal strategy built on ISO 9001, government-procurement registration and vendor accreditations.</p>
+        <p class="body rv">Inside that audit, a forensic review of the raw advertising time-series found <b>60–70% of historical ad spend lost to leakage</b>. His staffing, CMS and ad-freeze recommendations were adopted as directives by the company president.</p>
+        <p class="body rv">While writing the strategy he ran the commercial engine across every seat: business development, demand generation, sales engineering and automation. The stagnation ended, and enterprise projects were funded in <b>under six months</b>.</p>
+      </div>
+      <figure class="figure rv col-fig">
+        <svg class="chart" viewBox="0 0 460 300" role="img" aria-label="Service income declined for three years, then reached an inflection when the audit-driven rebuild began.">
+          <line class="ctl-axis" x1="52" y1="256" x2="440" y2="256"/>
+          <line class="ctl-axis" x1="52" y1="40" x2="52" y2="256"/>
+          <polyline class="dl-line draw" points="110,86 235,150 360,231"/>
+          <polyline class="dl-fore" points="360,231 415,231"/>
+          <circle class="dl-dot" cx="110" cy="86" r="5"/>
+          <circle class="dl-dot" cx="235" cy="150" r="5"/>
+          <circle class="dl-dot" cx="360" cy="231" r="5"/>
+          <circle class="dl-dot turn fade-dot" cx="415" cy="231" r="5.5"/>
+          <text class="dl-val num" x="110" y="72" text-anchor="middle">₱31.4M</text>
+          <text class="dl-val num" x="235" y="138" text-anchor="middle">₱28.7M</text>
+          <text class="dl-val num" x="360" y="219" text-anchor="middle">₱25.3M</text>
+          <text class="dl-yr" x="110" y="274" text-anchor="middle">2022</text>
+          <text class="dl-yr" x="235" y="274" text-anchor="middle">2023</text>
+          <text class="dl-yr" x="360" y="274" text-anchor="middle">2024</text>
+          <text class="dl-yr" x="415" y="274" text-anchor="middle">2025</text>
+          <text class="dl-note" x="415" y="212" text-anchor="middle">audit</text>
+          <text class="dl-note" x="415" y="200" text-anchor="middle">authored</text>
+        </svg>
+        <figcaption><span>Fig. IV · service income (₱M), audited by Jeromy</span><span>decline → rebuild</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="doctrine rv">
+      <span class="tag">The doctrine</span>
+      <p class="lead" style="margin-top:10px"><span class="q">Local first, then cloud.</span> Where a stalled event loop is the difference between a puddle and a flooded server rack, safety-critical logic runs on deterministic controllers at the edge. The orchestration layer sits strictly above it.</p>
+    </div>
+
+    <h3 class="serif rv" style="font-size:1.6rem;margin:40px 0 4px">The proof, by receipt</h3>
+    <p class="metaline rv" style="margin-bottom:16px">Anonymized by sector and scale. Account attribution is receipt-backed.</p>
+    <div class="proof rv">
+      <div class="pcard">
+        <div class="pt">National water utility · smart-metering gateway bid</div>
+        <div class="pmeta">Utility-scale LoRaWAN · 5-party consortium · sealed bid</div>
+        <div class="pd"><span class="win">His bid.</span> Authored the findings and risk report, and built the entire bid project-management automation: roughly 29 Python scripts for compliance splitting, partner masterlists and minutes-posting, on a six-day clock.</div>
+      </div>
+      <div class="pcard">
+        <div class="pt">Premium hotel group · multi-phase energy program</div>
+        <div class="pmeta">11 monitored assets · CAPEX to OPEX conversion</div>
+        <div class="pd"><span class="win">His account.</span> Authored the investment-grade business case: about a 9-month payback, 543% five-year ROI, framed on energy-compliance. The expansion phase was <b>approved by the company president</b>.</div>
+      </div>
+      <div class="pcard">
+        <div class="pt">CBD commercial towers · fail-safe water-leak protection</div>
+        <div class="pmeta">Machine rooms + BMS room · on-prem LAN · encrypted LoRaWAN · zero cloud dependency</div>
+        <div class="pd"><span class="win">His account, full cycle,</span> including supplier and MOQ sourcing. The live proof of the fail-safe edge doctrine: leak logic that raises an alert before water reaches the hardware, internet or not.</div>
+      </div>
+      <div class="pcard">
+        <div class="pt">Corporate tower · building-intelligence partnership</div>
+        <div class="pmeta">Enterprise "living-lab" with a national association · ongoing</div>
+        <div class="pd"><b>Authored the master partnership strategy and MOA:</b> HVAC optimization, a certification path, a tax-credit unlock, revenue models and ISO-9001 governance. A secured partnership, currently in the agreement stage.</div>
+      </div>
+      <div class="pcard secondary">
+        <div class="pt">On-prem enterprise AI product</div>
+        <div class="pmeta">LLM + RAG + RPA digital workforce · integrated with building systems</div>
+        <div class="pd">Architected the product and defined its go-to-market, with a competitive analysis against incumbent maintenance-management platforms.</div>
+      </div>
+    </div>
+
+    <p class="scope-note rv"><b>Scope honesty.</b> His cycle runs scoping → architecture → proposal → PO → handover. Installation and client training are executed by the operations team, and are never claimed beyond that.</p>
+
+    <!-- EXHIBIT 1 -->
+    <div class="exhibit glow-card rv">
+      <div class="exhibit-top">
+        <div><div class="xt">Exhibit A · Smart Energy &amp; Water-Leak ROI Estimator</div>
+          <div class="xr">A sanitized, self-contained demo of a production tool he built. The math is live: change an input and every figure recomputes. Client, vendor and employer identities removed.</div></div>
+        <a class="exhibit-open" href="./roi-estimator.html" target="_blank" rel="noopener">Open full ↗</a>
+      </div>
+      <div class="exhibit-frame"><iframe src="./roi-estimator.html" title="Smart Energy and Water-Leak ROI Estimator, interactive demo" loading="lazy"></iframe></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT V — THE PARALLEL BUILD (DARK) ============================ -->
+<section id="build" class="dark">
+  <canvas class="actv-particles" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">V</span><h2 class="acttitle">The Parallel Build</h2><span class="rule"></span></div>
+    <p class="lead rv narrow">Every one of those projects ran on the same operating system. He does not just specify AI systems, <span class="q">he operates his own.</span></p>
+    <p class="body rv narrow">A self-built, federated personal AI platform: engineering-grade automation built and run solo. It is the living exhibit of the engineering habit, not a slide about AI but a machine with governance.</p>
+    <div class="stack">
+      <div class="dchip rv"><div class="dh">MCP server</div><div class="dd">A Model-Context-Protocol server in Docker and TypeScript, the tool surface for every agent.</div></div>
+      <div class="dchip rv"><div class="dh">Multi-agent orchestration</div><div class="dd">Specialist agents routed by cost and task, with human-gated writes.</div></div>
+      <div class="dchip rv"><div class="dh">Local RAG + vault</div><div class="dd">On-prem retrieval over a private corpus. Secrets kept in a vault, never in prompts.</div></div>
+      <div class="dchip rv"><div class="dh">Scheduled governance</div><div class="dd">Cron-driven self-audits: the same quality frameworks, run as code.</div></div>
+      <div class="dchip rv"><div class="dh">Fail-safe by default</div><div class="dd">Local-first execution. The network is an enhancement, not a dependency.</div></div>
+      <div class="dchip rv"><div class="dh">Built &amp; operated solo</div><div class="dd">Self-funded R&amp;D, designed, shipped and maintained end to end.</div></div>
+    </div>
+
+    <!-- EXHIBIT 2 -->
+    <div class="exhibit exhibit-dark glow-card rv">
+      <div class="exhibit-top">
+        <div><div class="xt">Exhibit B · Trinity OS, the personal AI platform</div>
+          <div class="xr">A sanitized dashboard of the live system: architecture, a governance graph and the document library that runs it. Shown in its native terminal world.</div></div>
+        <a class="exhibit-open" href="./trinity-os.html" target="_blank" rel="noopener">Open full ↗</a>
+      </div>
+      <div class="exhibit-frame"><iframe src="./trinity-os.html" title="Trinity OS, personal AI platform dashboard" loading="lazy"></iframe></div>
+    </div>
+    <p class="body rv narrow" style="margin-top:26px">A machine is only as honest as its governance. That is the through-line back to the factory floor.</p>
+  </div>
+</section>
+
+<!-- ============================ ACT VI — THE OPERATING SYSTEM ============================ -->
+<section id="os">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">VI</span><h2 class="acttitle">The Operating System</h2><span class="rule"></span></div>
+    <p class="lead rv narrow">The frameworks are a lived practice, not CV keywords. Each one earns its place with a real use.</p>
+    <div class="os-grid rv">
+      <div class="os-row"><span class="m serif">FMEA</span><span class="u">Failure-mode analysis run on an outbound sales pipeline (RPN-scored), and again as a governance gate inside the AI platform.</span></div>
+      <div class="os-row"><span class="m serif">Lean Six Sigma · DMAIC</span><span class="u">The improvement spine carried from the semiconductor line into every commercial process since.</span></div>
+      <div class="os-row"><span class="m serif">8D</span><span class="u">Structured problem-solving for root-cause work when a system misbehaves in the field.</span></div>
+      <div class="os-row"><span class="m serif">MCE · logic trees</span><span class="u">Mutually-exclusive decision structuring for strategy and prioritization calls.</span></div>
+      <div class="os-row"><span class="m serif">V-Model</span><span class="u">Requirements-to-verification discipline for solution design and UAT.</span></div>
+      <div class="os-row"><span class="m serif">ISO 9001</span><span class="u">Quality governance written into the sales process and the partnership strategy, not bolted on.</span></div>
+    </div>
+    <div class="os-callback rv">
+      <svg viewBox="0 0 74 26" fill="none" aria-hidden="true"><line x1="0" y1="8" x2="74" y2="8" stroke="#a85f0d" stroke-width="1.1" stroke-dasharray="4 4" opacity=".6"/><line x1="0" y1="20" x2="74" y2="20" stroke="#a85f0d" stroke-width="1.1" stroke-dasharray="4 4" opacity=".6"/><polyline points="4,15 18,11 32,17 46,10 60,14 70,12" fill="none" stroke="#0d4677" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>The same control chart from Act I, now the way of working. What runs on this operating system next?</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT VII — THE ASK ============================ -->
+<section id="ask" class="ask dark">
+  <div class="wrap">
+    <div class="acthead rv"><span class="actno serif">VII</span><h2 class="acttitle">The Ask</h2><span class="rule"></span></div>
+    <p class="lead rv narrow">Open to roles where the OT hardware, the AI software and the commercial deal have to be one person's problem.</p>
+    <div class="roles rv">
+      <span class="role-chip lead-role">Solutions / Systems Architect · IIoT · Edge · IT/OT</span>
+      <span class="role-chip">Technical Product Manager</span>
+      <span class="role-chip">Pre-Sales Solutions Consultant</span>
+      <span class="role-chip">AI &amp; Automation Consultant</span>
+      <span class="role-chip">Technical GTM / BD Lead</span>
+    </div>
+
+    <div class="walk glow-card rv">
+      <p class="lead">Walk the talk: <span class="q">every claim on this page traces to a verified artifact.</span></p>
+      <p class="body">Client and employer identities are withheld by design: every engagement is described by sector and scale only. The receipts exist, and discretion is part of the job.</p>
+      <div class="contact">
+        <a class="cbtn primary" href="mailto:jeromycapsa.business@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          jeromycapsa.business@gmail.com
+        </a>
+        <a class="cbtn ghost" href="https://www.linkedin.com/in/jeromy-capsa-ba397421a" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.3 8.4h3.3V21H3.3V8.4Zm5.6 0h3.16v1.72h.05c.44-.83 1.52-1.7 3.12-1.7 3.34 0 3.96 2.2 3.96 5.05V21h-3.3v-5.6c0-1.34-.02-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21H8.9V8.4Z"/></svg>
+          linkedin.com/in/jeromy-capsa
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <span>BS Mechanical Engineering · Colegio de San Juan de Letran (2015–2020)</span>
+    <span>Built as a self-contained page. Geist and Geist Mono, no trackers, no external calls.</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- reveal on scroll ---------- */
+(function(){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.16, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rv, .figure, .split, .proof, .os-grid, .stack').forEach(function(el,i){
+    if(el.classList.contains('rv')) el.style.transitionDelay=(Math.min(i%6,5)*0.06)+'s';
+    io.observe(el);
+  });
+})();
+
+/* ---------- SVG draw-in triggers (share the .in class via IO) ---------- */
+(function(){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.3});
+  document.querySelectorAll('.figure').forEach(function(fig){
+    fig.querySelectorAll('.draw').forEach(function(p){
+      try{ var len=p.getTotalLength(); p.style.setProperty('--len', Math.ceil(len)); }catch(_){}
+    });
+    io.observe(fig);
+  });
+})();
+
+/* ---------- count-up on the hero ledger ---------- */
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var els=document.querySelectorAll('.metric .v[data-count]');
+  function run(el){
+    var target=+el.getAttribute('data-count'), suf=el.getAttribute('data-suffix')||'';
+    if(reduce){ el.textContent=target+suf; return; }
+    var t0=null, dur=1100;
+    function step(ts){ if(!t0)t0=ts; var k=Math.min((ts-t0)/dur,1); var e=1-Math.pow(1-k,3);
+      el.textContent=Math.round(target*e)+suf; if(k<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ run(e.target); io.unobserve(e.target);} });
+  },{threshold:.6});
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- subtle parallax on the chart SVGs (not .figure — that carries the
+   .rv reveal transition; writing transform there fights the reveal) ---------- */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var charts=[].slice.call(document.querySelectorAll('.figure .chart'));
+  var ticking=false;
+  function onScroll(){
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(function(){
+      var vh=innerHeight;
+      charts.forEach(function(c){
+        var r=c.getBoundingClientRect(), mid=r.top+r.height/2, off=(mid-vh/2)/vh;
+        if(r.bottom>0 && r.top<vh) c.style.transform='translateY('+(off*-12).toFixed(1)+'px)';
+      });
+      ticking=false;
+    });
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+
+/* ---------- HERO shader (raw WebGL, no Three.js) — retinted "Mission Control" lines,
+   reactive to cursor (uMouse) + scroll (uScroll). Self-contained, ~zero weight. ---------- */
+(function(){
+  var canvas=document.querySelector('.hero-shader'); if(!canvas) return;
+  var gl; try{ gl=canvas.getContext('webgl')||canvas.getContext('experimental-webgl'); }catch(e){}
+  if(!gl){ canvas.style.display='none'; return; }
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var vsrc='attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
+  var fsrc=[
+    'precision highp float;',
+    'uniform vec2 resolution; uniform float uTime; uniform vec2 uMouse; uniform float uScroll;',
+    'float rnd(float x){ return fract(sin(x)*1e4); }',
+    'void main(void){',
+    ' vec2 uv=(gl_FragCoord.xy*2.0-resolution.xy)/min(resolution.x,resolution.y);',
+    ' float asp=resolution.x/min(resolution.x,resolution.y);',
+    ' vec2 m=uMouse*vec2(asp,1.0);',
+    ' vec2 fM=vec2(4.0,2.0)/1.55; vec2 vS=vec2(256.0,256.0);',   /* density — Jeromy-tuned 07-07 via _shader_lab */
+    ' uv.x=floor(uv.x*vS.x/fM.x)/(vS.x/fM.x);',
+    ' uv.y=floor(uv.y*vS.y/fM.y)/(vS.y/fM.y);',
+    ' float t=uTime*0.06+rnd(uv.x)*0.4;',
+    ' float lw=0.0005; float L=length(uv)*(1.0+uScroll*0.5);',   /* lineWidth — Jeromy-tuned 07-07 */
+    ' float r=0.0,g=0.0,b=0.0;',
+    ' for(int i=0;i<5;i++){ float fi=float(i); float w=lw*fi*fi;',
+    '   r+=w/abs(fract(t+fi*0.01)-L);',
+    '   g+=w/abs(fract(t-0.01+fi*0.01)-L);',
+    '   b+=w/abs(fract(t-0.02+fi*0.01)-L); }',
+    /* tint 0.31 warm→cool + spotlight 0.90 — Jeromy-tuned 07-07 via _shader_lab (same math as the lab) */
+    ' vec3 warm=vec3(b,g,r);',
+    ' float lum=(r+g+b)*0.3333;',
+    ' vec3 cool=lum*mix(vec3(0.416,0.631,1.0),vec3(0.306,0.788,0.690),clamp(lum,0.0,1.0));',
+    ' vec3 col=mix(warm,cool,0.31);',
+    ' float glow=smoothstep(0.85,0.0,length(uv-m));',
+    ' col*=0.72+0.9*glow;',
+    ' col=1.3*col/(1.0+col);',
+    ' col=clamp(col,0.0,1.0);',
+    ' gl_FragColor=vec4(col,1.0);',
+    '}'].join('\n');
+  function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; }
+  var prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,vsrc)); gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fsrc));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){ canvas.style.display='none'; return; }
+  gl.useProgram(prog);
+  var buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  var loc=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  var uT=gl.getUniformLocation(prog,'uTime'),uR=gl.getUniformLocation(prog,'resolution'),
+      uM=gl.getUniformLocation(prog,'uMouse'),uS=gl.getUniformLocation(prog,'uScroll');
+  var hero=document.querySelector('.hero'), dpr=Math.min(window.devicePixelRatio||1,1.5);
+  function resize(){ var w=canvas.clientWidth||hero.clientWidth, h=canvas.clientHeight||hero.clientHeight;
+    canvas.width=Math.max(1,Math.round(w*dpr)); canvas.height=Math.max(1,Math.round(h*dpr)); gl.viewport(0,0,canvas.width,canvas.height); }
+  addEventListener('resize',resize,{passive:true}); resize();
+  var tmx=0,tmy=0,mx=0,my=0,scroll=0;
+  addEventListener('mousemove',function(e){ tmx=(e.clientX/innerWidth-0.5)*2; tmy=-(e.clientY/innerHeight-0.5)*2; },{passive:true});
+  addEventListener('scroll',function(){ var r=hero.getBoundingClientRect(); scroll=Math.min(Math.max(-r.top/innerHeight,0),1); },{passive:true});
+  var t0=performance.now(),raf=null;
+  function frame(now){ mx+=(tmx-mx)*0.09; my+=(tmy-my)*0.09;
+    gl.uniform1f(uT,(now-t0)/1000); gl.uniform2f(uR,canvas.width,canvas.height); gl.uniform2f(uM,mx,my); gl.uniform1f(uS,scroll);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4); raf=requestAnimationFrame(frame); }
+  function start(){ if(!raf) raf=requestAnimationFrame(frame); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+  if(reduce){ gl.uniform1f(uT,8.0); gl.uniform2f(uR,canvas.width,canvas.height); gl.uniform2f(uM,0,0); gl.uniform1f(uS,0); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); return; }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?start():stop(); }); },{threshold:0});
+  io.observe(hero);
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+  start();
+})();
+
+/* ---------- GlowCard pointer sync (dark bookend cards; one rAF-throttled listener) ---------- */
+(function(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var root=document.documentElement,raf=null,px=0,py=0;
+  addEventListener('pointermove',function(e){ px=e.clientX; py=e.clientY;
+    if(!raf) raf=requestAnimationFrame(function(){ raf=null;
+      root.style.setProperty('--x',px.toFixed(1));
+      root.style.setProperty('--y',py.toFixed(1));
+      root.style.setProperty('--xp',(px/innerWidth).toFixed(3)); });
+  },{passive:true});
+})();
+
+/* ---------- ACT V telemetry particle field (canvas, reduced-motion aware, paused off-screen) ---------- */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var cv=document.querySelector('.actv-particles'); if(!cv) return;
+  var ctx=cv.getContext('2d'); if(!ctx) return;
+  var sec=document.getElementById('build'), dpr=Math.min(window.devicePixelRatio||1,1.5),W=1,H=1,parts=[],raf=null;
+  function size(){ W=cv.width=Math.max(1,Math.round(sec.clientWidth*dpr)); H=cv.height=Math.max(1,Math.round(sec.clientHeight*dpr)); }
+  function mk(){ parts=[]; var n=Math.max(24,Math.min(70,Math.round(sec.clientWidth*sec.clientHeight/20000)));
+    for(var i=0;i<n;i++) parts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.12*dpr,vy:-(0.10+Math.random()*0.25)*dpr,r:(Math.random()*1.6+0.5)*dpr}); }
+  var MD=110*dpr, md2=MD*MD;
+  function draw(){ ctx.clearRect(0,0,W,H); var i,j,p,q,dx,dy,d2;
+    for(i=0;i<parts.length;i++){ p=parts[i]; p.x+=p.vx; p.y+=p.vy;
+      if(p.y<-12)p.y=H+12; if(p.x<-12)p.x=W+12; if(p.x>W+12)p.x=-12;
+      for(j=i+1;j<parts.length;j++){ q=parts[j]; dx=p.x-q.x; dy=p.y-q.y; d2=dx*dx+dy*dy;
+        if(d2<md2){ ctx.strokeStyle='rgba(106,161,255,'+((1-d2/md2)*0.22).toFixed(3)+')'; ctx.lineWidth=dpr;
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); } } }
+    for(i=0;i<parts.length;i++){ p=parts[i]; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.2832);
+      ctx.fillStyle=(i%3===0)?'rgba(78,201,176,0.7)':'rgba(106,161,255,0.6)'; ctx.fill(); }
+    raf=requestAnimationFrame(draw); }
+  function start(){ if(!raf) raf=requestAnimationFrame(draw); }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+  addEventListener('resize',function(){ size(); mk(); },{passive:true}); size(); mk();
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?start():stop(); }); },{threshold:0});
+  io.observe(sec);
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():start(); });
+})();
+
+/* ---------- word pull-up reveal on the hero name (framer-motion WordsPullUp → vanilla) ---------- */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var t=document.querySelector('.hero-title'); if(!t) return;
+  t.classList.add('anim');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ t.classList.add('in'); }); });
+})();
+</script>
+</body>
+</html>
