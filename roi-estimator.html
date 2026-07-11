@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Interactive ROI estimator for smart energy monitoring and water-leak detection — a portfolio demonstration with editable assumptions and conservative-to-ideal ranges.">
 <title>Smart Energy & Water-Leak ROI Estimator — Portfolio Demo · Jeromy Capsa</title>
 <style>
   /* ---- Portfolio design language (Geist + Geist Mono since 2026-07-07, scale.com direction — matches index.html) ---- */
@@ -59,8 +60,8 @@
   .btab .bresult td.cons{ color:var(--gain-soft); } .btab .bresult td.ideal{ color:var(--gain); }
   /* journey: auto-numbered story beats (eye follows 01 -> 02 -> ...) */
   .panel{ counter-reset:beat; }
-  h3.sec{ counter-increment:beat; display:flex; align-items:baseline; gap:10px; }
-  h3.sec::before{ content:counter(beat,decimal-leading-zero); font-family:var(--serif); color:var(--trust); opacity:.4; font-size:15px; font-weight:700; }
+  h2.sec{ counter-increment:beat; display:flex; align-items:baseline; gap:10px; }
+  h2.sec::before{ content:counter(beat,decimal-leading-zero); font-family:var(--serif); color:var(--trust); opacity:.4; font-size:15px; font-weight:700; }
   /* "how it saves" levers */
   .levers{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 4px; }
   .lever{ background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:11px 14px; transition:transform .15s,border-color .15s; }
@@ -106,7 +107,7 @@
   .panel{ display:none; padding:24px 30px; } .panel.active{ display:block; animation:fadeUp .35s ease; }
   @keyframes fadeUp{ from{ opacity:0; transform:translateY(7px);} to{ opacity:1; transform:none;} }
   .lead-line{ font-size:13px; color:var(--muted); margin:0 0 16px; }
-  h3.sec{ font-size:12px; color:var(--trust); text-transform:uppercase; letter-spacing:.06em; margin:22px 0 11px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h2.sec{ font-size:12px; color:var(--trust); text-transform:uppercase; letter-spacing:.06em; margin:22px 0 11px; padding-bottom:6px; border-bottom:1px solid var(--line); }
   /* ---- hero result strip ---- */
   .hero{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:2px 0 6px; }
   .stat{ background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:15px 16px; position:relative; overflow:hidden; transition:transform .22s,box-shadow .22s,border-color .22s; }
@@ -184,6 +185,7 @@
   .toggle{ background:var(--surface); color:var(--ink); border:1px solid var(--line); padding:8px 13px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; transition:.15s; }
   .toggle:hover{ border-color:var(--trust); color:var(--trust); }
   .btn{ background:var(--trust); color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; transition:.15s; }
+  :root[data-theme="dark"] .btn{ color:#08131f; } /* a11y: white on the lighter dark-theme blue fails 4.5:1 */
   .btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px color-mix(in srgb,var(--trust) 40%,transparent); }
   .tab{ display:flex; align-items:center; justify-content:center; gap:7px; }
   .btn,.toggle{ display:inline-flex; align-items:center; gap:6px; } .ticon{ display:inline-flex; }
@@ -342,7 +344,7 @@
   @media(max-width:680px){ .actions{ grid-template-columns:1fr; } }
   .acard{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
   .acard.disabled{ opacity:.6; }
-  .acard h4{ margin:0 0 6px; font-size:14px; display:flex; align-items:center; gap:7px; color:var(--ink); }
+  .acard h3{ margin:0 0 6px; font-size:14px; display:flex; align-items:center; gap:7px; color:var(--ink); }
   .acard label{ display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
   .acard input{ width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink); font-size:13px; }
   .acard .row2{ display:flex; gap:10px; } .acard .row2>div{ flex:1; }
@@ -368,7 +370,7 @@
   </div>
 </div>
 
-<div class="sheet">
+<div class="sheet" role="main">
   <header>
     <h1 data-t="title">Smart Energy &amp; Water-Leak ROI Estimator</h1>
     <p data-t="subtitle">Portfolio demonstration — figures are editable per scenario and show a Conservative–Ideal range. Indicative estimate; confirm via site audit.</p>
@@ -390,13 +392,13 @@
     </div>
     <div class="vstmt" id="e_vstmt">—</div>
 
-    <h3 class="sec"><span data-t="equip_h">The equipment</span></h3>
+    <h2 class="sec"><span data-t="equip_h">The equipment</span></h2>
     <div class="equip">
       <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2212%22%20width%3D%2232%22%20height%3D%2240%22%20rx%3D%225%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M32%2029l6-4%22%2F%3E%3Cpath%20d%3D%22M23%2044h18%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="smart energy meter" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">METER</span></div><div class="eqmeta"><b>DIN-rail smart meter (Class 1)</b><span class="role" data-t="eq_meter">smart energy meter</span></div></div>
       <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2232%22%20width%3D%2232%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M32%2032V16%22%2F%3E%3Cpath%20d%3D%22M24%2022a11%2011%200%200%201%2016%200%22%2F%3E%3Cpath%20d%3D%22M27.5%2026a6%206%200%200%201%209%200%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2241%22%20r%3D%221.8%22%20fill%3D%22%231565a8%22%2F%3E%3C%2Fsvg%3E" alt="LoRaWAN gateway" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">GATEWAY</span></div><div class="eqmeta"><b>LoRaWAN gateway</b><span class="role" data-t="eq_gw">LoRaWAN gateway</span></div></div>
     </div>
 
-    <h3 class="sec detail-only"><span data-t="how_h">How the savings happen</span></h3>
+    <h3 class="sec detail-only"><span data-t="how_h">How the savings happen</span></h2>
     <p class="lead-line detail-only" data-t="how_intro">The Conservative–Ideal range isn't a guess — it reflects how many of these monitoring-enabled levers get realized on site.</p>
     <table class="ltab">
       <thead><tr><th data-t="lt_lever">Saving lever — adjust to your facility</th><th class="hc"><span data-t="conservative">Conservative</span><span class="hcap" data-t="cap_cons">realistic floor</span></th><th class="hi"><span data-t="ideal">Ideal</span><span class="hcap" data-t="cap_ideal">optimized best case</span></th><th data-t="lt_permo">≈ ₱/mo*</th></tr></thead>
@@ -426,7 +428,7 @@
     <p class="lead-line detail-only" style="font-size:11px;margin-top:6px" data-t="lt_foot">* ≈ ₱/mo at the Ideal %, on this facility's bill. Benchmarks are industry-typical — monitoring systems commonly yield 5–15% overall; tune each lever per your use case.</p>
     <div class="statnote"><span class="sh" data-t="stat_h">Why a range, not one number — the statistics</span><span data-t="stat_body">—</span></div>
 
-    <h3 class="sec" data-t="inputs">Your facility — inputs &amp; assumptions</h3>
+    <h2 class="sec" data-t="inputs">Your facility — inputs &amp; assumptions</h2>
     <div class="grid">
       <div><label for="e_bill"><span data-t="i_bill">Monthly electricity bill (₱)</span> <span class="help" data-tip="" data-tk="i_bill">?</span></label><input type="number" id="e_bill" value="900000" oninput="calcE()"></div>
       <div><label for="e_rate"><span data-t="i_rate">Meralco rate (₱/kWh)</span> <span class="help" data-tk="i_rate">?</span></label><input type="number" id="e_rate" value="14.48" step="0.01" oninput="calcE()"></div>
@@ -455,7 +457,7 @@
       </div>
     </div>
 
-    <h3 class="sec"><span data-t="demand_h">Peak demand &amp; charges</span></h3>
+    <h2 class="sec"><span data-t="demand_h">Peak demand &amp; charges</span></h2>
     <div class="grid">
       <div><label for="e_pkw"><span data-t="i_pkw">Peak demand (kW)</span> <span class="help" data-tk="i_pkw">?</span></label><input type="number" id="e_pkw" value="480" oninput="calcE()"></div>
       <div><label for="e_dch"><span data-t="i_dch">Demand charge (₱/kW-mo)</span> <span class="help" data-tk="i_dch">?</span></label><input type="number" id="e_dch" value="470" oninput="calcE()"></div>
@@ -467,7 +469,7 @@
       <div class="card gain"><div class="rhdr"><span class="cons" data-t="conservative">Conservative</span><span class="ideal" data-t="ideal">Ideal</span></div>
         <div class="rrow big"><span class="lbl" data-t="r_dsav">Demand-charge savings / month <span class="help" data-tk="r_dsav">?</span></span><div class="vals"><span class="v cons" id="e_dsc">—</span><span class="v ideal" id="e_dsi">—</span></div></div></div>
     </div>
-    <h3 class="sec" style="margin-top:16px"><span data-t="viz_demand">Peak demand vs. penalty threshold</span></h3>
+    <h2 class="sec" style="margin-top:16px"><span data-t="viz_demand">Peak demand vs. penalty threshold</span></h2>
     <div class="gauge" id="e_gauge"></div>
     <div class="subnote" data-t="demand_note">—</div>
 
@@ -475,9 +477,9 @@
       <button data-s="both" class="on" onclick="setScen('both')" data-t="scen_both">Both</button>
       <button data-s="cons" onclick="setScen('cons')" data-t="conservative">Conservative</button>
       <button data-s="ideal" onclick="setScen('ideal')" data-t="ideal">Ideal</button></div>
-    <h3 class="sec"><span data-t="viz_savings">Annual savings</span></h3>
+    <h2 class="sec"><span data-t="viz_savings">Annual savings</span></h2>
     <div class="chart" id="e_chart1"></div>
-    <h3 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h3>
+    <h2 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h2>
     <div class="legend"><span class="lghint" data-t="lg_click">click to filter:</span><b data-series="cons" onclick="toggleSeries('cons')" style="color:var(--gain-soft)">▮ <span data-t="conservative">Conservative</span></b><b data-series="ideal" onclick="toggleSeries('ideal')" style="color:var(--gain)">▮ <span data-t="ideal">Ideal</span></b></div>
     <div class="chart" id="e_chart2"></div>
   </div>
@@ -493,7 +495,7 @@
     </div>
     <div class="vstmt" id="w_vstmt">—</div>
 
-    <h3 class="sec"><span data-t="equip_h">The equipment</span></h3>
+    <h2 class="sec"><span data-t="equip_h">The equipment</span></h2>
     <div class="equip">
       <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M32%2012c0%200%2013%2015%2013%2025a13%2013%200%200%201-26%200c0-10%2013-25%2013-25z%22%2F%3E%3Cpath%20d%3D%22M26%2039a6%206%200%200%200%2012%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="conductivity leak sensor" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">LEAK<br>SENSOR</span></div><div class="eqmeta"><b>Conductivity leak sensor</b><span class="role" data-t="eq_leak">leak sensor — spot + rope cable</span></div></div>
       <div class="eqcard"><div class="eqimg" onclick="openModal(this)"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23eaf1f8%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231565a8%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2232%22%20width%3D%2232%22%20height%3D%2218%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M32%2032V16%22%2F%3E%3Cpath%20d%3D%22M24%2022a11%2011%200%200%201%2016%200%22%2F%3E%3Cpath%20d%3D%22M27.5%2026a6%206%200%200%201%209%200%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2241%22%20r%3D%221.8%22%20fill%3D%22%231565a8%22%2F%3E%3C%2Fsvg%3E" alt="LoRaWAN gateway" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.eqimg').classList.add('noimg')"><span class="eqph">GATEWAY</span></div><div class="eqmeta"><b>LoRaWAN gateway</b><span class="role" data-t="eq_gw">LoRaWAN gateway</span></div></div>
@@ -501,7 +503,7 @@
 
     <div class="statnote"><span class="sh" data-t="stat_h">Why a range, not one number — the statistics</span><span data-t="w_stat_body">—</span></div>
 
-    <h3 class="sec" data-t="inputs">Inputs &amp; assumptions</h3>
+    <h2 class="sec" data-t="inputs">Inputs &amp; assumptions</h2>
     <div class="grid">
       <div><label for="w_inc"><span data-t="i_inc">Cost of one water-damage incident (₱)</span> <span class="help" data-tk="i_inc">?</span></label><input type="number" id="w_inc" value="500000" oninput="calcW()"></div>
       <div><label for="w_cons"><span data-t="i_wcons">Annual likelihood avoided — Conservative (%)</span> <span class="help" data-tk="i_wcons">?</span></label><input type="number" id="w_cons" value="20" oninput="calcW()"></div>
@@ -534,16 +536,16 @@
       <button data-s="both" class="on" onclick="setScen('both')" data-t="scen_both">Both</button>
       <button data-s="cons" onclick="setScen('cons')" data-t="conservative">Conservative</button>
       <button data-s="ideal" onclick="setScen('ideal')" data-t="ideal">Ideal</button></div>
-    <h3 class="sec"><span data-t="viz_benefit">Annual net benefit</span></h3>
+    <h2 class="sec"><span data-t="viz_benefit">Annual net benefit</span></h2>
     <div class="chart" id="w_chart1"></div>
-    <h3 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h3>
+    <h2 class="sec"><span data-t="viz_cum">Cumulative net benefit — payback crossover</span></h2>
     <div class="legend"><span class="lghint" data-t="lg_click">click to filter:</span><b data-series="cons" onclick="toggleSeries('cons')" style="color:var(--gain-soft)">▮ <span data-t="conservative">Conservative</span></b><b data-series="ideal" onclick="toggleSeries('ideal')" style="color:var(--gain)">▮ <span data-t="ideal">Ideal</span></b></div>
     <div class="chart" id="w_chart2"></div>
   </div>
 
   <div class="actions no-print">
     <div class="acard" id="emailCard">
-      <h4>✉️ <span data-t="act_send">Email to client</span></h4>
+      <h3>✉️ <span data-t="act_send">Email to client</span></h3>
       <label for="em_to" data-t="em_to">Client email</label>
       <input type="email" id="em_to" placeholder="client@company.com" autocomplete="off">
       <button class="actbtn" id="em_btn" onclick="openEmail()"><span data-t="em_open">Open email (ready to send)</span></button>
@@ -557,7 +559,7 @@
       </div>
     </div>
     <div class="acard">
-      <h4>📅 <span data-t="act_cal">Schedule the follow-up</span></h4>
+      <h3>📅 <span data-t="act_cal">Schedule the follow-up</span></h3>
       <label for="cal_title" data-t="cal_title_l">Title</label>
       <input type="text" id="cal_title" value="">
       <div class="row2">
@@ -571,7 +573,7 @@
   </div>
 
   <div class="ctx">
-    <h3 data-t="why_h">Why act now</h3>
+    <h3 data-t="why_h">Why act now</h2>
     <ul id="why_list"></ul>
   </div>
   <div class="prep">
@@ -586,7 +588,7 @@
 <div id="imgModal" class="modal" onclick="closeModal(event)">
   <div class="modal-wrapper">
     <button class="close" onclick="closeModal(event)">&times;</button>
-    <img class="modal-content" id="modalImg">
+    <img class="modal-content" id="modalImg" alt="Equipment photo — enlarged view">
     <div id="modalCaption"></div>
   </div>
 </div>
@@ -597,6 +599,7 @@ function openModal(el) {
   if(!img || img.style.display === 'none') return;
   const modal = document.getElementById('imgModal');
   document.getElementById('modalImg').src = img.src;
+  document.getElementById('modalImg').alt = img.alt || 'Equipment photo — enlarged view';
   document.getElementById('modalCaption').innerText = img.alt || '';
   modal.style.display = 'flex';
   setTimeout(() => modal.classList.add('show'), 10);
