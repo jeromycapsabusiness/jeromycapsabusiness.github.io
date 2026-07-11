@@ -356,10 +356,10 @@
 </head>
 <body data-lang="en">
 <div class="bar no-print">
-  <div class="meta"><span data-t="client">Client</span> <input id="client" placeholder="—">
-    &nbsp;<span data-t="prepared">Date</span> <input type="date" id="pdate" style="width:150px"></div>
+  <div class="meta"><span data-t="client">Client</span> <input id="client" placeholder="—" aria-label="Client name">
+    &nbsp;<span data-t="prepared">Date</span> <input type="date" id="pdate" style="width:150px" aria-label="Prepared date"></div>
   <div class="ctrls">
-    <span class="fxwrap no-print" id="fxwrap" style="display:none">1₱=<input type="number" step="0.01" id="fxrate" value="2.48" oninput="calcE();calcW();runIntro()">¥</span>
+    <span class="fxwrap no-print" id="fxwrap" style="display:none">1₱=<input type="number" step="0.01" id="fxrate" value="2.48" aria-label="Yen per peso exchange rate" oninput="calcE();calcW();runIntro()">¥</span>
     <button class="toggle" id="curBtn" onclick="toggleCur()">¥ JPY</button>
     <button class="toggle" id="langBtn" onclick="toggleLang()">日本語</button>
     <button class="toggle" id="themeBtn" onclick="toggleTheme()"><span class="ticon"></span><span></span></button>
@@ -402,13 +402,13 @@
       <thead><tr><th data-t="lt_lever">Saving lever — adjust to your facility</th><th class="hc"><span data-t="conservative">Conservative</span><span class="hcap" data-t="cap_cons">realistic floor</span></th><th class="hi"><span data-t="ideal">Ideal</span><span class="hcap" data-t="cap_ideal">optimized best case</span></th><th data-t="lt_permo">≈ ₱/mo*</th></tr></thead>
       <tbody>
         <tr class="lgrp"><td colspan="4"><span class="lvtag kwh">kWh</span> <span data-t="lt_energy">Energy use — % of the kWh part of the bill</span></td></tr>
-        <tr><td><b data-t="lv4_t">Load profiling &amp; scheduling</b> <span class="help" data-tk="bl2">?</span><div class="d" data-t="lv4_d">—</div></td><td><input type="number" step="0.5" id="e_l2c" value="2" oninput="calcE()">%<span class="cic" data-t="cc_4">—</span></td><td><input type="number" step="0.5" id="e_l2i" value="5" oninput="calcE()">%<span class="cii" data-t="ci_4">—</span></td><td class="lp" id="e_l2p">—</td></tr>
-        <tr><td><b data-t="lv5_t">Sub-metering accountability</b> <span class="help" data-tk="bl3">?</span><div class="d" data-t="lv5_d">—</div></td><td><input type="number" step="0.5" id="e_l3c" value="2" oninput="calcE()">%<span class="cic" data-t="cc_5">—</span></td><td><input type="number" step="0.5" id="e_l3i" value="4" oninput="calcE()">%<span class="cii" data-t="ci_5">—</span></td><td class="lp" id="e_l3p">—</td></tr>
-        <tr><td><b data-t="lv6_t">Anomaly &amp; fault alerts</b> <span class="help" data-tk="bl4">?</span><div class="d" data-t="lv6_d">—</div></td><td><input type="number" step="0.5" id="e_l4c" value="1.5" oninput="calcE()">%<span class="cic" data-t="cc_6">—</span></td><td><input type="number" step="0.5" id="e_l4i" value="4" oninput="calcE()">%<span class="cii" data-t="ci_6">—</span></td><td class="lp" id="e_l4p">—</td></tr>
-        <tr><td><b data-t="lv8_t">Continuous optimization</b> <span class="help" data-tk="bl5">?</span><div class="d" data-t="lv8_d">—</div></td><td><input type="number" step="0.5" id="e_l5c" value="1.5" oninput="calcE()">%<span class="cic" data-t="cc_8">—</span></td><td><input type="number" step="0.5" id="e_l5i" value="3" oninput="calcE()">%<span class="cii" data-t="ci_8">—</span></td><td class="lp" id="e_l5p">—</td></tr>
+        <tr><td><b data-t="lv4_t">Load profiling &amp; scheduling</b> <span class="help" data-tk="bl2">?</span><div class="d" data-t="lv4_d">—</div></td><td><input type="number" step="0.5" id="e_l2c" value="2" aria-label="Load profiling savings — Conservative percent" oninput="calcE()">%<span class="cic" data-t="cc_4">—</span></td><td><input type="number" step="0.5" id="e_l2i" value="5" aria-label="Load profiling savings — Ideal percent" oninput="calcE()">%<span class="cii" data-t="ci_4">—</span></td><td class="lp" id="e_l2p">—</td></tr>
+        <tr><td><b data-t="lv5_t">Sub-metering accountability</b> <span class="help" data-tk="bl3">?</span><div class="d" data-t="lv5_d">—</div></td><td><input type="number" step="0.5" id="e_l3c" value="2" aria-label="Sub-metering accountability savings — Conservative percent" oninput="calcE()">%<span class="cic" data-t="cc_5">—</span></td><td><input type="number" step="0.5" id="e_l3i" value="4" aria-label="Sub-metering accountability savings — Ideal percent" oninput="calcE()">%<span class="cii" data-t="ci_5">—</span></td><td class="lp" id="e_l3p">—</td></tr>
+        <tr><td><b data-t="lv6_t">Anomaly &amp; fault alerts</b> <span class="help" data-tk="bl4">?</span><div class="d" data-t="lv6_d">—</div></td><td><input type="number" step="0.5" id="e_l4c" value="1.5" aria-label="Anomaly and fault alerts savings — Conservative percent" oninput="calcE()">%<span class="cic" data-t="cc_6">—</span></td><td><input type="number" step="0.5" id="e_l4i" value="4" aria-label="Anomaly and fault alerts savings — Ideal percent" oninput="calcE()">%<span class="cii" data-t="ci_6">—</span></td><td class="lp" id="e_l4p">—</td></tr>
+        <tr><td><b data-t="lv8_t">Continuous optimization</b> <span class="help" data-tk="bl5">?</span><div class="d" data-t="lv8_d">—</div></td><td><input type="number" step="0.5" id="e_l5c" value="1.5" aria-label="Continuous optimization savings — Conservative percent" oninput="calcE()">%<span class="cic" data-t="cc_8">—</span></td><td><input type="number" step="0.5" id="e_l5i" value="3" aria-label="Continuous optimization savings — Ideal percent" oninput="calcE()">%<span class="cii" data-t="ci_8">—</span></td><td class="lp" id="e_l5p">—</td></tr>
         <tr class="lsum"><td data-t="lt_esum">= Energy savings (sum)</td><td id="e_esumc">—</td><td id="e_esumi">—</td><td class="lp" id="e_esump">—</td></tr>
         <tr class="lgrp"><td colspan="4"><span class="lvtag kw">kW</span> <span data-t="lt_demand">Peak demand — % of the kW demand charge</span></td></tr>
-        <tr><td><b data-t="lv2_t">Peak shaving</b> <span class="help" data-tk="bpk">?</span><div class="d" data-t="lv2_d">—</div></td><td><input type="number" step="0.5" id="e_prc" value="5" oninput="calcE()">%<span class="cic" data-t="cc_2">—</span></td><td><input type="number" step="0.5" id="e_pri" value="12" oninput="calcE()">%<span class="cii" data-t="ci_2">—</span></td><td class="lp" id="e_dsip">—</td></tr>
+        <tr><td><b data-t="lv2_t">Peak shaving</b> <span class="help" data-tk="bpk">?</span><div class="d" data-t="lv2_d">—</div></td><td><input type="number" step="0.5" id="e_prc" value="5" aria-label="Peak shaving — Conservative percent" oninput="calcE()">%<span class="cic" data-t="cc_2">—</span></td><td><input type="number" step="0.5" id="e_pri" value="12" aria-label="Peak shaving — Ideal percent" oninput="calcE()">%<span class="cii" data-t="ci_2">—</span></td><td class="lp" id="e_dsip">—</td></tr>
         <tr><td><b data-t="lv3_t">Power-factor correction</b> <span class="help" data-tk="bpf">?</span><div class="d" data-t="lv3_d">—</div></td><td colspan="3" class="lnote" data-t="lv3_note">—</td></tr>
         <tr class="lgrp2"><td colspan="4"><span class="lvtag cmp">RA 11285</span> <b data-t="lv7_t">Compliance automation</b> — <span data-t="lv7_d">—</span></td></tr>
       </tbody>
@@ -428,14 +428,14 @@
 
     <h3 class="sec" data-t="inputs">Your facility — inputs &amp; assumptions</h3>
     <div class="grid">
-      <div><label><span data-t="i_bill">Monthly electricity bill (₱)</span> <span class="help" data-tip="" data-tk="i_bill">?</span></label><input type="number" id="e_bill" value="900000" oninput="calcE()"></div>
-      <div><label><span data-t="i_rate">Meralco rate (₱/kWh)</span> <span class="help" data-tk="i_rate">?</span></label><input type="number" id="e_rate" value="14.48" step="0.01" oninput="calcE()"></div>
-      <div><label><span data-t="i_esc">Annual rate escalation (%)</span> <span class="help" data-tk="i_esc">?</span></label><input type="number" id="e_esc" value="5" oninput="calcE()"></div>
-      <div><label><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="e_yrs" value="5" oninput="calcE()"></div>
-      <div><label><span data-t="i_pts">No. of energy meters</span> <span class="help" data-tk="i_pts">?</span></label><input type="number" id="e_pts" value="11" oninput="calcE()"></div>
-      <div><label><span data-t="i_ppc">Cost per meter (₱)</span> <span class="help" data-tk="i_ppc">?</span></label><input type="number" id="e_ppc" value="16000" oninput="calcE()"></div>
-      <div><label><span data-t="i_setup">Gateways + dashboard setup (₱)</span> <span class="help" data-tk="i_setup">?</span></label><input type="number" id="e_setup" value="130000" oninput="calcE()"></div>
-      <div><label><span data-t="i_opex">Cloud subscription — per year (₱)</span> <span class="help" data-tk="i_opex">?</span></label><input type="number" id="e_opex" value="8000" oninput="calcE()"></div>
+      <div><label for="e_bill"><span data-t="i_bill">Monthly electricity bill (₱)</span> <span class="help" data-tip="" data-tk="i_bill">?</span></label><input type="number" id="e_bill" value="900000" oninput="calcE()"></div>
+      <div><label for="e_rate"><span data-t="i_rate">Meralco rate (₱/kWh)</span> <span class="help" data-tk="i_rate">?</span></label><input type="number" id="e_rate" value="14.48" step="0.01" oninput="calcE()"></div>
+      <div><label for="e_esc"><span data-t="i_esc">Annual rate escalation (%)</span> <span class="help" data-tk="i_esc">?</span></label><input type="number" id="e_esc" value="5" oninput="calcE()"></div>
+      <div><label for="e_yrs"><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="e_yrs" value="5" oninput="calcE()"></div>
+      <div><label for="e_pts"><span data-t="i_pts">No. of energy meters</span> <span class="help" data-tk="i_pts">?</span></label><input type="number" id="e_pts" value="11" oninput="calcE()"></div>
+      <div><label for="e_ppc"><span data-t="i_ppc">Cost per meter (₱)</span> <span class="help" data-tk="i_ppc">?</span></label><input type="number" id="e_ppc" value="16000" oninput="calcE()"></div>
+      <div><label for="e_setup"><span data-t="i_setup">Gateways + dashboard setup (₱)</span> <span class="help" data-tk="i_setup">?</span></label><input type="number" id="e_setup" value="130000" oninput="calcE()"></div>
+      <div><label for="e_opex"><span data-t="i_opex">Cloud subscription — per year (₱)</span> <span class="help" data-tk="i_opex">?</span></label><input type="number" id="e_opex" value="8000" oninput="calcE()"></div>
     </div>
 
     <div class="cols" style="margin-top:18px">
@@ -457,9 +457,9 @@
 
     <h3 class="sec"><span data-t="demand_h">Peak demand &amp; charges</span></h3>
     <div class="grid">
-      <div><label><span data-t="i_pkw">Peak demand (kW)</span> <span class="help" data-tk="i_pkw">?</span></label><input type="number" id="e_pkw" value="480" oninput="calcE()"></div>
-      <div><label><span data-t="i_dch">Demand charge (₱/kW-mo)</span> <span class="help" data-tk="i_dch">?</span></label><input type="number" id="e_dch" value="470" oninput="calcE()"></div>
-      <div><label><span data-t="i_thr">Demand penalty threshold (kW)</span> <span class="help" data-tk="i_thr">?</span></label><input type="number" id="e_thr" value="500" oninput="calcE()"></div>
+      <div><label for="e_pkw"><span data-t="i_pkw">Peak demand (kW)</span> <span class="help" data-tk="i_pkw">?</span></label><input type="number" id="e_pkw" value="480" oninput="calcE()"></div>
+      <div><label for="e_dch"><span data-t="i_dch">Demand charge (₱/kW-mo)</span> <span class="help" data-tk="i_dch">?</span></label><input type="number" id="e_dch" value="470" oninput="calcE()"></div>
+      <div><label for="e_thr"><span data-t="i_thr">Demand penalty threshold (kW)</span> <span class="help" data-tk="i_thr">?</span></label><input type="number" id="e_thr" value="500" oninput="calcE()"></div>
     </div>
     <div class="cols" style="margin-top:14px">
       <div class="card cost"><div class="rhdr"><span></span></div>
@@ -503,14 +503,14 @@
 
     <h3 class="sec" data-t="inputs">Inputs &amp; assumptions</h3>
     <div class="grid">
-      <div><label><span data-t="i_inc">Cost of one water-damage incident (₱)</span> <span class="help" data-tk="i_inc">?</span></label><input type="number" id="w_inc" value="500000" oninput="calcW()"></div>
-      <div><label><span data-t="i_wcons">Annual likelihood avoided — Conservative (%)</span> <span class="help" data-tk="i_wcons">?</span></label><input type="number" id="w_cons" value="20" oninput="calcW()"></div>
-      <div><label><span data-t="i_wideal">Annual likelihood avoided — Ideal (%)</span> <span class="help" data-tk="i_wideal">?</span></label><input type="number" id="w_ideal" value="60" oninput="calcW()"></div>
-      <div><label><span data-t="i_wpts">No. of leak-detection zones</span> <span class="help" data-tk="i_wpts">?</span></label><input type="number" id="w_pts" value="6" oninput="calcW()"></div>
-      <div><label><span data-t="i_wppc">Cost per zone (₱)</span> <span class="help" data-tk="i_wppc">?</span></label><input type="number" id="w_ppc" value="9000" oninput="calcW()"></div>
-      <div><label><span data-t="i_wsetup">Gateway + setup (₱)</span> <span class="help" data-tk="i_wsetup">?</span></label><input type="number" id="w_setup" value="75000" oninput="calcW()"></div>
-      <div><label><span data-t="i_wopex">Subscription — monthly (₱)</span> <span class="help" data-tk="i_wopex">?</span></label><input type="number" id="w_opex" value="2000" oninput="calcW()"></div>
-      <div><label><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="w_yrs" value="5" oninput="calcW()"></div>
+      <div><label for="w_inc"><span data-t="i_inc">Cost of one water-damage incident (₱)</span> <span class="help" data-tk="i_inc">?</span></label><input type="number" id="w_inc" value="500000" oninput="calcW()"></div>
+      <div><label for="w_cons"><span data-t="i_wcons">Annual likelihood avoided — Conservative (%)</span> <span class="help" data-tk="i_wcons">?</span></label><input type="number" id="w_cons" value="20" oninput="calcW()"></div>
+      <div><label for="w_ideal"><span data-t="i_wideal">Annual likelihood avoided — Ideal (%)</span> <span class="help" data-tk="i_wideal">?</span></label><input type="number" id="w_ideal" value="60" oninput="calcW()"></div>
+      <div><label for="w_pts"><span data-t="i_wpts">No. of leak-detection zones</span> <span class="help" data-tk="i_wpts">?</span></label><input type="number" id="w_pts" value="6" oninput="calcW()"></div>
+      <div><label for="w_ppc"><span data-t="i_wppc">Cost per zone (₱)</span> <span class="help" data-tk="i_wppc">?</span></label><input type="number" id="w_ppc" value="9000" oninput="calcW()"></div>
+      <div><label for="w_setup"><span data-t="i_wsetup">Gateway + setup (₱)</span> <span class="help" data-tk="i_wsetup">?</span></label><input type="number" id="w_setup" value="75000" oninput="calcW()"></div>
+      <div><label for="w_opex"><span data-t="i_wopex">Subscription — monthly (₱)</span> <span class="help" data-tk="i_wopex">?</span></label><input type="number" id="w_opex" value="2000" oninput="calcW()"></div>
+      <div><label for="w_yrs"><span data-t="i_yrs">Horizon (years)</span> <span class="help" data-tk="i_yrs">?</span></label><input type="number" id="w_yrs" value="5" oninput="calcW()"></div>
     </div>
 
     <div class="cols" style="margin-top:18px">
@@ -544,25 +544,25 @@
   <div class="actions no-print">
     <div class="acard" id="emailCard">
       <h4>✉️ <span data-t="act_send">Email to client</span></h4>
-      <label data-t="em_to">Client email</label>
+      <label for="em_to" data-t="em_to">Client email</label>
       <input type="email" id="em_to" placeholder="client@company.com" autocomplete="off">
       <button class="actbtn" id="em_btn" onclick="openEmail()"><span data-t="em_open">Open email (ready to send)</span></button>
       <button class="actbtn alt" onclick="copyEmail()"><span data-t="em_copy">📋 Copy email text (paste anywhere)</span></button>
       <div class="amsg muted" id="em_msg"></div>
       <a href="#" onclick="toggleSendSetup();return false" style="display:inline-block;margin-top:10px;font-size:11px;color:var(--trust)"><span data-t="em_setup_link">⚙ Sending setup (one-time)</span></a>
       <div id="sendSetup" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:10px">
-        <label data-t="em_repname">Your name (for the signature)</label><input type="text" id="em_repname" autocomplete="off">
+        <label for="em_repname" data-t="em_repname">Your name (for the signature)</label><input type="text" id="em_repname" autocomplete="off">
         <button class="actbtn alt" onclick="saveSendSetup()"><span data-t="em_savesetup">Save setup</span></button>
         <div class="hint" style="font-size:11px;color:var(--muted);margin-top:8px" data-t="em_hint">Desktop mail (Thunderbird/Outlook): use “Open email”. Webmail (Roundcube): use “Copy email” then paste into a new message.</div>
       </div>
     </div>
     <div class="acard">
       <h4>📅 <span data-t="act_cal">Schedule the follow-up</span></h4>
-      <label data-t="cal_title_l">Title</label>
+      <label for="cal_title" data-t="cal_title_l">Title</label>
       <input type="text" id="cal_title" value="">
       <div class="row2">
-        <div><label data-t="cal_date_l">Date</label><input type="date" id="cal_date"></div>
-        <div><label data-t="cal_time_l">Time</label><input type="time" id="cal_time" value="10:00"></div>
+        <div><label for="cal_date" data-t="cal_date_l">Date</label><input type="date" id="cal_date"></div>
+        <div><label for="cal_time" data-t="cal_time_l">Time</label><input type="time" id="cal_time" value="10:00"></div>
       </div>
       <button class="actbtn" onclick="downloadICS()"><span data-t="cal_make">📅 Download meeting invite (.ics)</span></button>
       <div class="amsg muted" id="cal_msg"></div>
